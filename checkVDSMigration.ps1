@@ -10,7 +10,7 @@ Param(
 	[PSObject[]]$VDS,
 	
 	[Parameter(Mandatory=$false)]
-	[string]FindingsFilePath
+	[string]$FindingsFilePath
 )
 
 $findings = @() 
