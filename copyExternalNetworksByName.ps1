@@ -19,6 +19,10 @@ Param(
 	[boolean]$MigrateTrunkVLANs = $true
 )
 
+Import-Module (Join-Path -Path $PSScriptRoot -ChildPath "modules\common\commonFunctions.psm1")
+Import-Module (Join-Path -Path $PSScriptRoot -ChildPath "modules\vsphereModules\vsphereFunctions.psm1")
+Import-Module (Join-Path -Path $PSScriptRoot -ChildPath "modules\vcloudModules\vcloudFunctions.psm1")
+
 $extNetsWithTrunkVLANBacking = @()
 ForEach ($ExternalNetworkName in $ExternalNetworkNames) {
 	$refExternalNetwork = Get-ExternalNetwork -Name $ExternalNetworkName -Server $SourceCI

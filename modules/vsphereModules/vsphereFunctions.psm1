@@ -1,3 +1,5 @@
+Import-Module (Join-Path -Path $PSScriptRoot -ChildPath "..\common\commonFunctions.psm1")
+
 function ProtectedGetFolderParent {
 	Param(
 		[Parameter(Mandatory=$true)]
@@ -98,11 +100,11 @@ function exportSpbmVMConfig {
 		$HDSPConfigProps = @{}
 		$HDSPConfigProps.HDName = $HDSPConfig.Entity.Name
 		$HDSPConfigProps.SPName = $HDSPConfig.StoragePolicy.Name
-		$HDSPConfigEntry = New-Object –TypeName "PSObject" –Property $HDSPConfigProps
+		$HDSPConfigEntry = New-Object -TypeName "PSObject" -Property $HDSPConfigProps
 		$objProperties.HDSPs += $HDSPConfigEntry
 	}
 	
-	$VMSPConfigExport = New-Object –TypeName "PSObject" –Property $objProperties
+	$VMSPConfigExport = New-Object -TypeName "PSObject" -Property $objProperties
 	$VMSPConfigExport
 }
 
@@ -174,10 +176,10 @@ function exportDSTagAssignments {
 		$dsTagAssignmentDefinition.TagCategoryName = $dsTagAssignment.Tag.Category.Name
 		$dsTagAssignmentDefinition.TagCategoryCardinality = $dsTagAssignment.Tag.Category.Cardinality
 		$dsTagAssignmentDefinition.TagCategoryEntityTypes = $dsTagAssignment.Tag.Category.EntityType
-		$dsTagAssignmentEntry = New-Object -TypeName "PSObject" –Property $dsTagAssignmentDefinition
+		$dsTagAssignmentEntry = New-Object -TypeName "PSObject" -Property $dsTagAssignmentDefinition
 		$objProperties.DSTagAssigments += $dsTagAssignmentEntry
 	}
-	$DSTagAssigmentsExport = New-Object –TypeName "PSObject" –Property $objProperties
+	$DSTagAssigmentsExport = New-Object -TypeName "PSObject" -Property $objProperties
 	$DSTagAssigmentsExport
 }
 
@@ -268,7 +270,7 @@ function exportSpbmStoragePolicy {
 	$objProperties = @{}
 	$objProperties.SPName = $SPBMStoragePolicy.Name
 	$objProperties.SPAnyOfTags = $SPBMStoragePolicy.AnyOfRuleSets.AllOfRules.AnyOfTags.Name
-	$SimpleSPExport = New-Object –TypeName "PSObject" –Property $objProperties
+	$SimpleSPExport = New-Object -TypeName "PSObject" -Property $objProperties
 	$SimpleSPExport
 }
 

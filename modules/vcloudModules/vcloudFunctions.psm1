@@ -1,3 +1,6 @@
+Import-Module (Join-Path -Path $PSScriptRoot -ChildPath "..\common\commonFunctions.psm1")
+Import-Module (Join-Path -Path $PSScriptRoot -ChildPath "..\vsphereModules\vsphereFunctions.psm1")
+
 function GetCIServerAdminFromServerName {
 	Param (
 		[Parameter(Mandatory=$true)]
@@ -116,11 +119,18 @@ function GetCIVMIdStringFromCIVM {
 function GetVIVMFromCIVMBById {
 	Param (
 		[Parameter(Mandatory=$true)]
-		$CIVM	
+		$CIVM,
+		
+		[Parameter(Mandatory=$false)]
+		[string]$VIServer
 	)
 	
 	$idString = GetCIVMIdStringFromCIVM -CIVM $CIVM
-	$VIVM = Get-View -ViewType VirtualMachine -Filter @{'Name'=$idString} | Get-VIObjectByVIView
+	If ($VIServer) {
+		$VIVM = Get-View -ViewType VirtualMachine -Filter @{'Name'=$idString} -Server $VIServer | Get-VIObjectByVIView
+	} Else {
+		$VIVM = Get-View -ViewType VirtualMachine -Filter @{'Name'=$idString} | Get-VIObjectByVIView
+	}
 	$VIVM
 	
 <#
@@ -1145,10 +1155,10 @@ function exportVAppToJSON {
 		$netConfigProps = @{}
 		$netConfigProps.NetworkName = $netConfig.NetworkName
 		$netConfigProps.IsDeployed = $netConfig.IsDeployed
-		$netConfigEntry = New-Object –TypeName "PSObject" –Property $netConfigProps
+		$netConfigEntry = New-Object -TypeName "PSObject" -Property $netConfigProps
 		$netConfigs += $netConfigEntry
 	}
-	# $vAppNets = New-Object –TypeName "PSObject" –Property $netConfigProps
+	# $vAppNets = New-Object -TypeName "PSObject" -Property $netConfigProps
 	$objProperties.vAppNetworkConfig = $netConfigs
 	
 	$objProperties.VMs = @()
@@ -1168,19 +1178,19 @@ function exportVAppToJSON {
 			$netConnProps.IpAddress = $netConn.IpAddress
 
 			Write-Verbose "$($CIVM.Name) has a connection to: $($netConn.Network)"
-			$NetConnsEntry = New-Object –TypeName "PSObject" –Property $netConnProps
+			$NetConnsEntry = New-Object -TypeName "PSObject" -Property $netConnProps
 
 			$NetConns += $NetConnsEntry
 		}
 		$vmProps.NetworkConnections = $NetConns
-		$VMEntry = New-Object –TypeName "PSObject" –Property $vmProps
+		$VMEntry = New-Object -TypeName "PSObject" -Property $vmProps
 		
 		$objProperties.VMs += $VMEntry
 	}
-	$vAppToExport = New-Object –TypeName "PSObject" –Property $objProperties
+	$vAppToExport = New-Object -TypeName "PSObject" -Property $objProperties
 
 	if ($JSONFilePath) { $vAppToExport | ConvertTo-JSON -Depth 5 | Out-File $JSONFilePath }
-	else { $vAppToExport | ConvertTo-JSON -Depth 5 | Out-File "./$($vApp.Name).JSON" }
+	else { $vAppToExport | ConvertTo-JSON -Depth 5 | Out-File (Join-Path -Path "." -ChildPath "$($vApp.Name).JSON") }
 	
 <#
 	.SYNOPSIS
@@ -1853,7 +1863,7 @@ function removeCIVMFromCIInventory {
 		Return -1
 	}
 	
-	$VIVM = GetVIVMFromCIVMBById -CIVM $CIVM
+	$VIVM = GetVIVMFromCIVMBById -CIVM $CIVM -VIServer $VIServer
 	If ($VIVM.Count -ne 1) {
 		Write-Verbose "$([int]($VIVM.Count)) VM(s) were found on VIServer named [$($VIServer)]"
 		Write-Verbose "Now searching by partial name..."

@@ -19,7 +19,7 @@ Param(
 	[string[]]$VDSToMigrateNames,
 	
 	[Parameter(Mandatory=$false)]
-	[String]$VDSExportPath = ".\",
+	[String]$VDSExportPath = ".",
 	
 	[Parameter(Mandatory=$false)]
 	[boolean]$CreateVDSOnDestination = $true,
@@ -28,7 +28,8 @@ Param(
 	[boolean]$KeepVDSIdentifiers = $false
 )
 
-
+Import-Module (Join-Path -Path $PSScriptRoot -ChildPath "modules\common\commonFunctions.psm1")
+Import-Module (Join-Path -Path $PSScriptRoot -ChildPath "modules\vsphereModules\vsphereFunctions.psm1")
 
 ## Pre-execution header/disclaimer
 Write-Host "Date: $(Get-Date)"
@@ -219,7 +220,7 @@ $destinationVDSCol = @()
 If ($CreateVDSOnDestination) {
 	ForEach ($sourceVDS in $sourceVDSCol) {
 		Write-Verbose "Iterating VDS [$($sourceVDS.Name)]"
-		$vdsExportFullPath = "$($VDSExportPath)\$($sourceVDS.Name).zip"
+		$vdsExportFullPath = Join-Path -Path $VDSExportPath -ChildPath "$($sourceVDS.Name).zip"
 		while (Test-Path $vdsExportFullPath) {
 			Write-Host "There already is a file on path [$($vdsExportFullPath)]" 
 			Write-Host "Move or delete the file on the path before continuing." 

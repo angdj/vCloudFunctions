@@ -10,6 +10,8 @@ Param(
 	[string]$SourceVC
 )
 
+Import-Module (Join-Path -Path $PSScriptRoot -ChildPath "modules\vcloudModules\vcloudFunctions.psm1")
+
 If ($VDS.Count -lt 1) {
 	Write-Host "No VDS was specified or found"
 	Return -1

@@ -16,6 +16,8 @@ Param(
 	[string]$DestinationProviderVDCName
 )
 
+Import-Module (Join-Path -Path $PSScriptRoot -ChildPath "modules\vcloudModules\vcloudFunctions.psm1")
+
 $DestinationProviderVDC = Get-ProviderVDC -Name $DestinationProviderVDCName -Server $DestinationCI
 $DestinationOrg = get-Org -Name $DestinationOrgName -Server $DestinationCI
 

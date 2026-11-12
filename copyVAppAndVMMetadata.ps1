@@ -10,6 +10,8 @@ Param(
 	[string[]]$vAppNames
 )
 
+Import-Module (Join-Path -Path $PSScriptRoot -ChildPath "modules\vcloudModules\vcloudFunctions.psm1")
+
 ForEach ($vAppName in $vAppNames) {
 	
 	$srcVApp = Get-CIVApp -Name $vAppName -Server $SourceCI
