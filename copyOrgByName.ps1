@@ -14,4 +14,4 @@ Import-Module (Join-Path -Path $PSScriptRoot -ChildPath "modules\vcloudModules\v
 
 $refOrg = Get-Org -Name $OrgName -Server $SourceCI
 
-copyOrg -ReferenceOrg $refOrg -DestinationCI $DestinationCI
+CopyOrg -ReferenceOrg $refOrg -DestinationCI $DestinationCI

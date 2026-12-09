@@ -297,7 +297,7 @@ function CreateVCloudExternalNetwork {
 #>	
 }
 
-function copyVCloudExternalNetwork {
+function CopyVCloudExternalNetwork {
 	Param(
 		[Parameter(Mandatory=$True,Position=1)]
 		$ReferenceExternalNetwork,
@@ -331,7 +331,7 @@ function copyVCloudExternalNetwork {
 	If ($ExternalNetworkDescription) { $NewExternalNetwork.Description = $ExternalNetworkDescription }
 	Else { $NewExternalNetwork.Description = $ReferenceExternalNetwork.Description }
 	Write-Verbose "Creating External Network [$($ReferenceExternalNetwork.Name)] on Cloud Server [$($DestinationCI)]"
-	$srcdvpg = getDVPGFromExternalNetwork -ExternalNetwork $ReferenceExternalNetwork -VIServer $SourceVI
+	$srcdvpg = GetDVPGFromExternalNetwork -ExternalNetwork $ReferenceExternalNetwork -VIServer $SourceVI
 	Write-Verbose "Found the backing port group [$($srcdvpg.Name)] on VI Server [$($SourceVI)]"
 	$vCenterCIView = $CIServerAdminExtension.getVimServerReferences().VimServerReference.GetCIView()
 	$dvpg = get-view -viewtype DistributedVirtualPortGroup -Server $DestinationVI -Filter @{Name="^$($srcdvpg.name)$"}
@@ -398,18 +398,18 @@ function copyVCloudExternalNetwork {
 	
 	.EXAMPLE
 
-	copyVCloudExternalNetwork -ReferenceExternalNetwork (Get-ExternalNetwork -Name "Ext_DVPG01" -server "vcd-server01") -DestinationCI "vcd-server02" -SourceVI "vi-server01" -DestinationVI "vi-server02" -ExternalNetworkName "Ext_New-DVPG01" -ExternalNetworkDescription "New External Network for PG_DVPG01" 
+	CopyVCloudExternalNetwork -ReferenceExternalNetwork (Get-ExternalNetwork -Name "Ext_DVPG01" -server "vcd-server01") -DestinationCI "vcd-server02" -SourceVI "vi-server01" -DestinationVI "vi-server02" -ExternalNetworkName "Ext_New-DVPG01" -ExternalNetworkDescription "New External Network for PG_DVPG01" 
 	Create a vCloud External Network, using External Network "Ext_DVPG01" as reference, overriding its name and description
 	
 	.EXAMPLE
 
-	copyVCloudExternalNetwork -ReferenceExternalNetwork (Get-ExternalNetwork -Name "Ext_DVPG01" -server "vcd-server01") -DestinationCI "vcd-server02" -SourceVI "vi-server01" -DestinationVI "vi-server02" 
+	CopyVCloudExternalNetwork -ReferenceExternalNetwork (Get-ExternalNetwork -Name "Ext_DVPG01" -server "vcd-server01") -DestinationCI "vcd-server02" -SourceVI "vi-server01" -DestinationVI "vi-server02" 
 	Create a vCloud External Network, using External Network "Ext_DVPG01" as reference, maintaining the same name and description
 	
 #>
 }
 
-function getDVPGFromExternalNetwork {
+function GetDVPGFromExternalNetwork {
 	Param(
 		[Parameter(Mandatory=$True,Position=1)]
 		$ExternalNetwork,
@@ -422,7 +422,7 @@ function getDVPGFromExternalNetwork {
 	Get-VDPortGroup -Id $srcvdpid -Server $VIServer
 }
 
-function copyOrg {
+function CopyOrg {
 	Param(
 		[Parameter(Mandatory=$True,Position=1)]
 		$ReferenceOrg,
@@ -468,7 +468,7 @@ function copyOrg {
 	
 	.EXAMPLE
 
-	copyOrg -ReferenceOrg (Get-Org -Name "Org01" -server "vcd-server01") -DestinationCI "vcd-server02" -SourceVIServer "vi-server01" -DestinationVIServer "vi-server02" -ExternalNetworkName "Ext_New-DVPG01" -ExternalNetworkDescription "New External Network for PG_DVPG01" 
+	CopyOrg -ReferenceOrg (Get-Org -Name "Org01" -server "vcd-server01") -DestinationCI "vcd-server02" -SourceVIServer "vi-server01" -DestinationVIServer "vi-server02" -ExternalNetworkName "Ext_New-DVPG01" -ExternalNetworkDescription "New External Network for PG_DVPG01" 
 	Create a vCloud External Network, using External Network "Ext_DVPG01" as reference, overriding its name and description
 	
 #>	
@@ -476,7 +476,7 @@ function copyOrg {
 
 ## Use this method to create a ProviderVDC after adding hosts to a VC
 ## that is registered with the desired vCD
-function createProviderVDC {
+function CreateProviderVDC {
 	Param(	   
 	   [Parameter(Mandatory=$True)]
 	   [string]$DestinationCI,
@@ -588,14 +588,14 @@ function createProviderVDC {
 	
 	.EXAMPLE
 
-	createProviderVDC -DestinationCI "vcd-server02" -ResourcePoolName "Cluster_CL01" -ProviderVDCName "PvDC01" -DefaultUser "root" -DefaultPassword "passw0rd" -HighestSupportedHardwareVersion "vmx-10" -StoragePolicyNames ("StoragePolicy-SAS","StoragePolicy-SSD-")
+	CreateProviderVDC -DestinationCI "vcd-server02" -ResourcePoolName "Cluster_CL01" -ProviderVDCName "PvDC01" -DefaultUser "root" -DefaultPassword "passw0rd" -HighestSupportedHardwareVersion "vmx-10" -StoragePolicyNames ("StoragePolicy-SAS","StoragePolicy-SSD-")
 	Creates a Provider vDC, backed by vSphere cluster: Cluster_CL01, located in a vCenter connected to vCloud Director "vcd-server02"
 	
 #>
 }
 
 ## Use this method, if needed, to prepare hosts of a given Provider VDC
-Function PrepareCIHost { 
+function PrepareCIHost { 
     Param (
 		
 		[Parameter(Mandatory=$True)]
@@ -617,7 +617,7 @@ Function PrepareCIHost {
 
 }
 
-function createOrgVDC {
+function CreateOrgVDC {
 	Param(	   
 	   [Parameter(Mandatory=$True)]
 	   $Org,
@@ -682,7 +682,7 @@ function createOrgVDC {
 	   
 	)
 	
-	$CIServer = getServerFromUid $Org
+	$CIServer = GetServerFromUid $Org
 	
 	$OvDCParams = New-Object VMware.VimAutomation.Cloud.Views.CreateVdcParams
 	$OvDCParams.Name = $OvDCName 
@@ -809,15 +809,15 @@ function createOrgVDC {
 	
 	.EXAMPLE
 
-	createOrgVDC -Org (Get-Org "Org02") -ProviderVDC (Get-ProviderVDC "PvDC02") -OvDCName "OvDC02" -OvDCDescription "An OvDC" -AllocationModel "AllocationVApp" -OvDCStoragePolicyNames ("StoragePolicy-SAS","StoragePolicy-SSD") -OvDCStorageProfileLimit 512000 -OvDCCPUAllocated 5000 -OvDCMemAllocated 51200 -GuaranteedCPU 0.1 -GuaranteedMem 0.2 -VCpuInMhz 1000 -VMQuota 100 -NetworkQuota 0 -NicQuota 400 -FastProvision $true -OverCommitAllowed $true -ThinProvisioned $true
+	CreateOrgVDC -Org (Get-Org "Org02") -ProviderVDC (Get-ProviderVDC "PvDC02") -OvDCName "OvDC02" -OvDCDescription "An OvDC" -AllocationModel "AllocationVApp" -OvDCStoragePolicyNames ("StoragePolicy-SAS","StoragePolicy-SSD") -OvDCStorageProfileLimit 512000 -OvDCCPUAllocated 5000 -OvDCMemAllocated 51200 -GuaranteedCPU 0.1 -GuaranteedMem 0.2 -VCpuInMhz 1000 -VMQuota 100 -NetworkQuota 0 -NicQuota 400 -FastProvision $true -OverCommitAllowed $true -ThinProvisioned $true
 	Creates an Org vDC, on Organization "Org02", backed by Provider vDC "PvDC02", with name "OvDC02" and specified parameters. Please note that parameters OvDCCPULimit and OvDCMemLimit were not set as they would be ignored considering the allocation model selected. Consult help on AllocationModel parameter for details.
 	
 #>	
 }
 
-### !!! Change this function to make use of createOrgVDC						!!!
+### !!! Change this function to make use of CreateOrgVDC						!!!
 ### !!! This function contains neddlessly repeated code 						!!!
-function copyOrgVDC {
+function CopyOrgVDC {
 	Param(	   
 	   [Parameter(Mandatory=$True)]
 	   $DestinationOrg,
@@ -851,8 +851,8 @@ function copyOrgVDC {
 	   
 	)
 	
-	$sourceCI = getServerFromUid $ReferenceOrgVDC
-	$CIServer = getServerFromUid $DestinationOrg
+	$sourceCI = GetServerFromUid $ReferenceOrgVDC
+	$CIServer = GetServerFromUid $DestinationOrg
 	
 	$OvDCParams = New-Object VMware.VimAutomation.Cloud.Views.CreateVdcParams
 	
@@ -979,14 +979,14 @@ function copyOrgVDC {
 	
 	.EXAMPLE
 
-	copyOrgVDC -DestinationOrg (Get-Org "Org02") -DestinationProviderVDC (Get-ProviderVDC "PvDC02") -ReferenceOrgVDC (Get-OrgVDC "OvDC01") -OvDCName "OvDC02" -OvDCDescription "Another OvDC" -CopyReferenceOrgVDCStorageProfiles $true -FastProvision $true -OverCommitAllowed $true -ThinProvisioned $true
+	CopyOrgVDC -DestinationOrg (Get-Org "Org02") -DestinationProviderVDC (Get-ProviderVDC "PvDC02") -ReferenceOrgVDC (Get-OrgVDC "OvDC01") -OvDCName "OvDC02" -OvDCDescription "Another OvDC" -CopyReferenceOrgVDCStorageProfiles $true -FastProvision $true -OverCommitAllowed $true -ThinProvisioned $true
 	Creates an Org vDC, on Organization "Org02", backed by Provider vDC "PvDC02", by useing Org vDC "OvDC01" as reference, with the new name "OvDC02" and other specified parameters. Please note that the parameter OvDCStorageProfileLimit was not set as the CopyReferenceOrgVDCStorageProfiles was set to true.
 	
 #>
 }
 
 ## This function can only create direct type OrgVDCNetworks
-function createOrgVDCNetwork {
+function CreateOrgVDCNetwork {
 	Param(
 		[Parameter(Mandatory=$True)]
 		$ExternalNetwork,
@@ -1054,13 +1054,13 @@ function createOrgVDCNetwork {
 	
 	.EXAMPLE
 
-	createOrgVDCNetwork -ExternalNetwork (Get-ExternalNetwork "Ext_net01") -OrgVDC (Get-OrgVDC "OvDC02") -OrgVDCNetworkName "Org_net01" -Description "An Org vDC Net" -IsShared $false 
+	CreateOrgVDCNetwork -ExternalNetwork (Get-ExternalNetwork "Ext_net01") -OrgVDC (Get-OrgVDC "OvDC02") -OrgVDCNetworkName "Org_net01" -Description "An Org vDC Net" -IsShared $false 
 	Creates an Org vDC Network, with a direct connection type based on the External Network "Ext_net01", on Org vDC "OvDC02".
 	
 #>
 }
 
-function copyOrgVDCNetworkFromReferenceOrgVdc {
+function CopyOrgVDCNetworkFromReferenceOrgVdc {
 	Param(
 		[Parameter(Mandatory=$True)]
 		$ReferenceOvDC,
@@ -1079,7 +1079,7 @@ function copyOrgVDCNetworkFromReferenceOrgVdc {
 		$parentNetName = $refOrgVDCNet.Configuration.ParentNetwork.Name
 		$ExternalNetwork = Get-ExternalNetwork -Name $parentNetName -Server $destinationCIServer
 		
-		createOrgVDCNetwork -ExternalNetwork $ExternalNetwork -OrgVDC $OrgVDC `
+		CreateOrgVDCNetwork -ExternalNetwork $ExternalNetwork -OrgVDC $OrgVDC `
 		 -OrgVDCNetworkName $refOrgVDCNet.Name -Description $refOrgVDCNet.Description
 	}
 	
@@ -1106,14 +1106,14 @@ function copyOrgVDCNetworkFromReferenceOrgVdc {
 	
 	.EXAMPLE
 
-	copyOrgVDCNetworkFromReferenceOrgVdc -ReferenceOvDC (Get-OrgVDC "OvDC01" -Server "vcd-server01") -OrgVDC (Get-OrgVDC "OvDC02" -Server "vcd-server02")
+	CopyOrgVDCNetworkFromReferenceOrgVdc -ReferenceOvDC (Get-OrgVDC "OvDC01" -Server "vcd-server01") -OrgVDC (Get-OrgVDC "OvDC02" -Server "vcd-server02")
 	Creates a number of Org vDC Networks on Org vDC "OvDC02", using the same name and same external network names as the networks found on Org vDC "OvDC01"
 	
 #>
 	
 }
 
-function removeOrgVDCNetworks {
+function RemoveOrgVDCNetworks {
 	Param (
 		[Parameter(Mandatory=$true)]
 		$OvDC	
@@ -1127,7 +1127,7 @@ function removeOrgVDCNetworks {
 	}
 }
 	
-function exportVAppToJSON {
+function ExportVAppToJSON {
 	Param(
 		[Parameter(Mandatory=$True,Position=1)]
 		[string]$vAppName,
@@ -1199,7 +1199,7 @@ function exportVAppToJSON {
 
 	.DESCRIPTION
 
-	Outputs some properties of a vCloud vApp to a JSON text file, to serve as documentation and that can also be consumed by function importVAppFromJSON.
+	Outputs some properties of a vCloud vApp to a JSON text file, to serve as documentation and that can also be consumed by function ImportVAppFromJSON.
 	This text file will describe the vApp Name, Description, the name of the Organization and Org vDC on which the vApp resides.
 	Also, the vApp's networks and some of each of the networks properties, its name and IsDeployed values.
 	And finally, a list of the VM's that compose this vApp, and more importantly, the name of the storage profile associated with each VM,
@@ -1220,13 +1220,13 @@ function exportVAppToJSON {
 	
 	.EXAMPLE
 
-	exportVAppToJSON -vAppName "vApp01" -SourceCI "vcd-server01" -JSONFilePath "C:\vcd\vAppExports\vcd-server01\vApp01.json"
+	ExportVAppToJSON -vAppName "vApp01" -SourceCI "vcd-server01" -JSONFilePath "C:\vcd\vAppExports\vcd-server01\vApp01.json"
 	Create a text file at the specified path, which describes specific properties and relationships if vCloud vApp "vApp01" residing on vCloud server "vcd-server01"
 #>	
 }
 
 #WIP - Needs changes to provide SP granularity for importing the VM
-function importVAppFromJSON {
+function ImportVAppFromJSON {
 	Param(
 		[Parameter(Mandatory=$True,Position=1)]
 		[string]$JSONFilePath,
@@ -1255,14 +1255,14 @@ function importVAppFromJSON {
 		return -1
 	}
 	ForEach ($netConfig in $vAppDefinition.vAppNetworkConfig) {
-		newvAppNetworkFromOvDCNetwork -vApp $vApp -DestinationOvDC $OvDC -OrgVDCNetworkName $netConfig.NetworkName
+		NewVAppNetworkFromOvDCNetwork -vApp $vApp -DestinationOvDC $OvDC -OrgVDCNetworkName $netConfig.NetworkName
 	}
 	
 	ForEach ($VM in $vAppDefinition.VMs) {
 	
 		Write-Host "Importing VM [$($VM.VMName)] with StorageProfile [$($VM.StorageProfileName)] into vApp [$($vAppDefinition.vAppName)] on OrgVDC [$($vAppDefinition.OrgVdcName)]"
 		
-		importVMIntoVApp -DestinationCIServer $DestinationCI -DestinationVIServer $DestinationVI -OrgVdcName $OvDC.Name `
+		ImportVMIntoVApp -DestinationCIServer $DestinationCI -DestinationVIServer $DestinationVI -OrgVdcName $OvDC.Name `
 		 -vAppName $vAppDefinition.vAppName -VMName $VM.VMName -UseVMSpbmConfig $UseVMSpbmConfig -CreateVApp:$false
 		
 		$CIVM = $null
@@ -1275,7 +1275,7 @@ function importVAppFromJSON {
 			If ($netConn.IsConnected -like "true") {$isConn = $true}
 			Else {$isConn = $false}
 			Write-Verbose "$Connecting to ($netConn.NetworkName)"
-			setCIVMNetworkConnection -CIVM $CIVM -NetworkConnectionIndex $netConn.NetworkConnectionIndex `
+			SetCIVMNetworkConnection -CIVM $CIVM -NetworkConnectionIndex $netConn.NetworkConnectionIndex `
 			 -NetworkToConnect $netConn.NetworkName -IpAddressAllocationMode $netConn.IpAddressAllocationMode `
 			 -IsConnected $isConn -IPAddress $netConn.IpAddress
 		}	
@@ -1284,11 +1284,11 @@ function importVAppFromJSON {
 <#
 	.SYNOPSIS
 
-	Creates a vApp based on a JSON file that was previously generated by the exportVAppToJSON function.
+	Creates a vApp based on a JSON file that was previously generated by the ExportVAppToJSON function.
 
 	.DESCRIPTION
 
-	Creates a vApp by reading and parsing a JSON formatted file that was generated the exportVAppToJSON function.
+	Creates a vApp by reading and parsing a JSON formatted file that was generated the ExportVAppToJSON function.
 	This function will create the vApp on a giver vCloud server, under an Organization and Org vDC with the same name as contained on the JSON text file,
 	create vApp networks based of the vApp networks described on the file and finally, import vSphere VMs based on the JSON file, while also setting their
 	vCloud connections.
@@ -1309,14 +1309,14 @@ function importVAppFromJSON {
 	
 	.EXAMPLE
 
-	importVAppFromJSON -JSONFilePath "C:\vcd\vAppExports\vcd-server01\vApp01.json" -DestinationCI "vcd-server02" -DestinationVI "vi-server02"
+	ImportVAppFromJSON -JSONFilePath "C:\vcd\vAppExports\vcd-server01\vApp01.json" -DestinationCI "vcd-server02" -DestinationVI "vi-server02"
 	Creates a vApp, vApp Networks, import VMs and creates VM connections, based on the file at the specified path, on the specified vCliud and vSphere servers.
 #>	
 	
 }
 
 #Troubleshooting function
-function importVAppFromJSONVAppExists {
+function ImportVAppFromJSONVAppExists {
 	Param(
 		[Parameter(Mandatory=$True,Position=1)]
 		[string]$JSONFilePath,
@@ -1346,7 +1346,7 @@ function importVAppFromJSONVAppExists {
 		# return -1
 	# }
 	# ForEach ($netConfig in $vAppDefinition.vAppNetworkConfig) {
-		# newvAppNetworkFromOvDCNetwork -vApp $vApp -DestinationOvDC $OvDC -OrgVDCNetworkName $netConfig.NetworkName
+		# NewVAppNetworkFromOvDCNetwork -vApp $vApp -DestinationOvDC $OvDC -OrgVDCNetworkName $netConfig.NetworkName
 	# }
 	
 	ForEach ($VM in $vAppDefinition.VMs) {
@@ -1358,7 +1358,7 @@ function importVAppFromJSONVAppExists {
 			Continue
 		}
 		
-		importVMIntoVApp -DestinationCIServer $DestinationCI -DestinationVIServer $DestinationVI -OrgVdcName $OvDC.Name `
+		ImportVMIntoVApp -DestinationCIServer $DestinationCI -DestinationVIServer $DestinationVI -OrgVdcName $OvDC.Name `
 		 -vAppName $vAppDefinition.vAppName -VMName $VM.VMName -UseVMSpbmConfig $UseVMSpbmConfig -CreateVApp:$false
 		
 		$CIVM = $null
@@ -1368,7 +1368,7 @@ function importVAppFromJSONVAppExists {
 			# return -1
 		}
 		ForEach ($netConn in $VM.NetworkConnections) {
-			setCIVMNetworkConnection -CIVM $CIVM -NetworkConnectionIndex $netConn.NetworkConnectionIndex `
+			SetCIVMNetworkConnection -CIVM $CIVM -NetworkConnectionIndex $netConn.NetworkConnectionIndex `
 			 -NetworkToConnect $netConn.NetworkName -IpAddressAllocationMode $netConn.IpAddressAllocationMode `
 			 -IsConnected [System.Convert]::ToBoolean($netConn.IsConnected) -IPAddress $netConn.IpAddress
 		}
@@ -1378,11 +1378,11 @@ function importVAppFromJSONVAppExists {
 <#
 	.SYNOPSIS
 
-	Used for troubleshooting. Will do the same as the importVAppFromJSON except for not creating the vApp.
+	Used for troubleshooting. Will do the same as the ImportVAppFromJSON except for not creating the vApp.
 
 	.DESCRIPTION
 
-	Used for troubleshooting. Will do the same as the importVAppFromJSON except for not creating the vApp.
+	Used for troubleshooting. Will do the same as the ImportVAppFromJSON except for not creating the vApp.
 	
 	.PARAMETER JSONFilePath
 	The full path on which the text file will be created. If no path is specified, a .json file will be created on the current directory with the same as the exported vApp.
@@ -1401,7 +1401,7 @@ function importVAppFromJSONVAppExists {
 
 ## Import a VC VM into a vCD vApp, optionally creating the vApp
 ## VdcStorageProfileRef should be a valid vCD API object of the VdcStorageProfileReference type
-function importVMIntoVApp{
+function ImportVMIntoVApp{
 	Param(
 	  [Parameter(Mandatory=$True)]
 	   [string]$DestinationCIServer,
@@ -1470,7 +1470,7 @@ function importVMIntoVApp{
 		$importedDiskCol = @()
 		ForEach ($diskSpbm in $DisksSpbmConfig) {
 			$importedDisk = New-Object VMware.VimAutomation.Cloud.Views.ImportedDisk
-			$importedDisk.InstanceID = getVMHDIdFromDiskSpbmConfig -DiskSpbmConfig $diskSpbm
+			$importedDisk.InstanceID = GetVMHDIdFromDiskSpbmConfig -DiskSpbmConfig $diskSpbm
 			
 			$sp = $OvDC.ExtensionData.VdcStorageProfiles.VdcStorageProfile | where {$_.name -eq $diskSpbm.StoragePolicy}
 			$importedDisk.VdcStorageProfile = $sp.Href
@@ -1537,15 +1537,15 @@ function importVMIntoVApp{
 	
 	.EXAMPLE
 
-	importVMIntoVApp -DestinationCIServer "vcd-server02" -DestinationVIServer "vi-server02" -OrgVdcName "OvDC02" -vAppName "vApp02" -vmName "VM-02" -createVapp $false -VdcStorageProfile "StoragePolicy-SAS" -SourceMove $true
+	ImportVMIntoVApp -DestinationCIServer "vcd-server02" -DestinationVIServer "vi-server02" -OrgVdcName "OvDC02" -vAppName "vApp02" -vmName "VM-02" -createVapp $false -VdcStorageProfile "StoragePolicy-SAS" -SourceMove $true
 	Imports the vSphere VM "VM-02" that exists on vCenter "vi-server02", into the vCloud vApp "vApp02" on vCloud server "vcd-server02".
 	
 #>
 }
 
-### !!! Change this function to make use of newvAppNetworkFromOvDCNetwork		!!!
+### !!! Change this function to make use of NewVAppNetworkFromOvDCNetwork		!!!
 ### !!! This function contains neddlessly repeated code 						!!!
-function copyvAppNetworks {
+function CopyVAppNetworks {
 	Param(
 		[Parameter(Mandatory=$true)]
 		$DestinationvApp,
@@ -1559,7 +1559,7 @@ function copyvAppNetworks {
 	
 	$refNetConfigSection = $SourcevApp.ExtensionData.GetNetworkConfigSection()
 	$destinationNetConfigSection = $DestinationvApp.ExtensionData.GetNetworkConfigSection()
-	$destinationCIServer = getServerFromUid -Object $DestinationvApp
+	$destinationCIServer = GetServerFromUid -Object $DestinationvApp
 	
 	If (-not $DestinationOvDC) {
 		$Org = $DestinationvApp.Org
@@ -1622,13 +1622,13 @@ function copyvAppNetworks {
 	
 	.EXAMPLE
 
-	copyvAppNetworks -DestinationvApp (Get-CIVApp "vApp02" -Server "vcd-server02") -SourcevApp (Get-CIVApp "vApp01" -Server "vcd-server01")
+	CopyVAppNetworks -DestinationvApp (Get-CIVApp "vApp02" -Server "vcd-server02") -SourcevApp (Get-CIVApp "vApp01" -Server "vcd-server01")
 	Copies vApp networks from vCloud vApp "vApp01" to vCloud vApp "vApp02"
 	
 #>
 }
 
-function newvAppNetworkFromOvDCNetwork {
+function NewVAppNetworkFromOvDCNetwork {
 	Param(
 		[Parameter(Mandatory=$true)]
 		$vApp,
@@ -1641,7 +1641,7 @@ function newvAppNetworkFromOvDCNetwork {
 	)
 	
 	$destinationNetConfigSection = $vApp.ExtensionData.GetNetworkConfigSection()
-	$destinationCIServer = getServerFromUid -Object $vApp
+	$destinationCIServer = GetServerFromUid -Object $vApp
 	If (-not $DestinationOvDC) {
 		$Org = $vApp.Org
 		ForEach ($OvDC in (Get-OrgVDC -Org $Org -Server $destinationCIServer)) {
@@ -1697,13 +1697,13 @@ function newvAppNetworkFromOvDCNetwork {
 	
 	.EXAMPLE
 
-	newvAppNetworkFromOvDCNetwork -vApp (Get-CIVApp "vApp02" -Server "vcd-server02") -OrgVDCNetworkName "Org_net01"
+	NewVAppNetworkFromOvDCNetwork -vApp (Get-CIVApp "vApp02" -Server "vcd-server02") -OrgVDCNetworkName "Org_net01"
 	Configures a vApp network section with the Org vDC network "Org_net01"
 	
 #>
 }
 
-function setCIVMNetworkConnection {
+function SetCIVMNetworkConnection {
 	Param(
 		[Parameter(Mandatory=$true)]
 		$CIVM,
@@ -1781,13 +1781,13 @@ function setCIVMNetworkConnection {
 	
 	.EXAMPLE
 
-	setCIVMNetworkConnection -CIVM (Get-CIVM "VM-02" -Server "vcd-server02") -NetworkConnectionIndex 0 -NetworkToConnect "Org_net01" -IpAddressAllocationMode "MANUAL" -IPAddress "192.168.0.11" -IsConnected $true
+	SetCIVMNetworkConnection -CIVM (Get-CIVM "VM-02" -Server "vcd-server02") -NetworkConnectionIndex 0 -NetworkToConnect "Org_net01" -IpAddressAllocationMode "MANUAL" -IPAddress "192.168.0.11" -IsConnected $true
 	Configures vCD VM "VM-02", network interface at index 0, to connect to vApp Network "Org_net01", with IP "192.168.0.11" (Ip configuration is dependent on customization configuration).
 	
 #>
 }
 
-function copyCIVMNetworkConnections {
+function CopyCIVMNetworkConnections {
 	Param(
 		[Parameter(Mandatory=$true)]
 		$DestinationCIVM, 
@@ -1805,7 +1805,7 @@ function copyCIVMNetworkConnections {
 	
 	ForEach ($netCon in $CIVMNetworkConnectionSection.NetworkConnection) {
 		$refNetCon = $ReferenceCIVMNetworkConnectionSection.NetworkConnection | where {$_.NetworkConnectionIndex -eq $netCon.NetworkConnectionIndex}
-		setCIVMNetworkConnection -CIVM $DestinationCIVM -NetworkConnectionIndex $netCon.NetworkConnectionIndex -NetworkToConnect $refNetcon.Network `
+		SetCIVMNetworkConnection -CIVM $DestinationCIVM -NetworkConnectionIndex $netCon.NetworkConnectionIndex -NetworkToConnect $refNetcon.Network `
 		 -IpAddressAllocationMode $refNetCon.IpAddressAllocationMode -IpAddress $refNetCon.IPAddress -IsConnected $refNetCon.IsConnected
 	}
 
@@ -1831,14 +1831,14 @@ function copyCIVMNetworkConnections {
 	
 	.EXAMPLE
 
-	copyCIVMNetworkConnections -DestinationCIVM (Get-CIVM "VM-02" -Server "vcd-server02") -ReferenceCIVM (Get-CIVM "VM-01" -Server "vcd-server01")
+	CopyCIVMNetworkConnections -DestinationCIVM (Get-CIVM "VM-02" -Server "vcd-server02") -ReferenceCIVM (Get-CIVM "VM-01" -Server "vcd-server01")
 	Configures vCD VM "VM-02", network connections, based on the connections configured on vCloud VM "VM-01"
 	
 #>
 }
 
 #Troubleshooting function
-function removeCIVMFromCIInventory {
+function RemoveCIVMFromCIInventory {
 		Param(
 		[Parameter(Mandatory=$true)]
 		$CIVM,
@@ -1930,7 +1930,7 @@ function removeCIVMFromCIInventory {
 #>
 }
 
-function listExternalNetworksFromPGCollection {
+function ListExternalNetworksFromPGCollection {
 	Param(
 		[Parameter(Mandatory=$True,Position=1)]
 		$PGCollection,
@@ -1974,7 +1974,7 @@ function listExternalNetworksFromPGCollection {
 	}
 }
 
-function getCIVMHardDisks {
+function GetCIVMHardDisks {
 	Param(
 		[Parameter(Mandatory=$True,Position=1)]
 		$CIVM
@@ -1984,7 +1984,7 @@ function getCIVMHardDisks {
 	$CIVMHDs
 }
 
-function getCIVMHardDiskInstanceIdFromVIVMHardDiskName {
+function GetCIVMHardDiskInstanceIdFromVIVMHardDiskName {
 	Param(
 		[Parameter(Mandatory=$True,Position=1)]
 		$CIVM,
@@ -1993,12 +1993,12 @@ function getCIVMHardDiskInstanceIdFromVIVMHardDiskName {
 		[string]$HardDiskName
 	)
 	
-	$CIVMHDs = getCIVMHardDisks -CIVM $CIVM
+	$CIVMHDs = GetCIVMHardDisks -CIVM $CIVM
 	$CIVMHD = $CIVMHDs | where {$_.ElementName -like $HardDiskName}
 	$CIVMHD.InstanceID
 }
 
-function getObjectMetadata {
+function GetObjectMetadata {
 	Param(
 		[Parameter(Mandatory=$True,Position=1)]
 		$Object
@@ -2007,7 +2007,7 @@ function getObjectMetadata {
 	$Object.ExtensionData.GetMetadata()
 }
 
-function copyObjectMetadata {
+function CopyObjectMetadata {
 	Param(
 		[Parameter(Mandatory=$True,Position=1)]
 		$SourceObject,
@@ -2016,6 +2016,6 @@ function copyObjectMetadata {
 		$DestinationObject
 	)
 	
-	$md = getObjectMetadata -Object $SourceObject
+	$md = GetObjectMetadata -Object $SourceObject
 	$DestinationObject.ExtensionData.CreateMetadata($md)
 }

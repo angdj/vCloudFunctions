@@ -69,15 +69,15 @@ ProtectedGetFullPath -folder $childFolder -withDC $true
 
 ## Tags & SPBM Storage Policies
 
-### `exportClusterStorageTagAssignments` & `exportDSTagAssignments`
+### `ExportClusterStorageTagAssignments` & `ExportDSTagAssignments`
 
 Exports datastore (and datastore cluster) tag assignments into serializable PowerShell objects.
 
-**Parameters (`exportClusterStorageTagAssignments`)**
+**Parameters (`ExportClusterStorageTagAssignments`)**
 * `-Cluster` *(Mandatory)* — Cluster or VMHost collection.
 * `-NoLocalDatastore` *(Optional, `boolean`, default `$false`)* — Excludes datastores without multi-host access.
 
-**Parameters (`exportDSTagAssignments`)**
+**Parameters (`ExportDSTagAssignments`)**
 * `-Datastore` *(Mandatory)* — Single Datastore or DatastoreCluster object.
 
 **Examples**
@@ -85,20 +85,20 @@ Exports datastore (and datastore cluster) tag assignments into serializable Powe
 ```powershell
 # Export tag assignments for all shared datastores in a cluster
 $cluster = Get-Cluster -Name "Cluster01" -Server "vc-src.corp.local"
-$tagExports = exportClusterStorageTagAssignments -Cluster $cluster -NoLocalDatastore $true
+$tagExports = ExportClusterStorageTagAssignments -Cluster $cluster -NoLocalDatastore $true
 ```
 
 ```powershell
 # Export tag assignments for a single datastore
 $ds = Get-Datastore -Name "DS-Gold-01" -Server "vc-src.corp.local"
-$dsTagExport = exportDSTagAssignments -Datastore $ds
+$dsTagExport = ExportDSTagAssignments -Datastore $ds
 ```
 
-### `recreateTagCategoriesFromTagAssignmentsExports`, `recreateTagsFromTagAssignmentsExports`, & `assignTagsToDSFromExport`
+### `RecreateTagCategoriesFromTagAssignmentsExports`, `RecreateTagsFromTagAssignmentsExports`, & `AssignTagsToDSFromExport`
 
 Recreates tag categories, tags, and datastore tag assignments on a destination vCenter from exported objects.
 
-**Parameters (`recreateTagCategoriesFromTagAssignmentsExports`)**
+**Parameters (`RecreateTagCategoriesFromTagAssignmentsExports`)**
 * `-VIServer` *(Mandatory)* — Destination vCenter server name.
 * `-TagAssignmentExports` *(Mandatory)* — Exported tag assignment objects.
 * `-IgnoreEntityTypes` *(Optional, `boolean`, default `$true`)* — When `$false`, preserves the original category entity types.
@@ -107,17 +107,17 @@ Recreates tag categories, tags, and datastore tag assignments on a destination v
 
 ```powershell
 # Recreate categories (ignoring entity type restrictions), tags, and datastore assignments on destination vCenter
-recreateTagCategoriesFromTagAssignmentsExports -VIServer "vc-dst.corp.local" -TagAssignmentExports $tagExports
-recreateTagsFromTagAssignmentsExports -VIServer "vc-dst.corp.local" -TagAssignmentExports $tagExports
-assignTagsToDSFromExport -VIServer "vc-dst.corp.local" -TagAssignmentExports $tagExports
+RecreateTagCategoriesFromTagAssignmentsExports -VIServer "vc-dst.corp.local" -TagAssignmentExports $tagExports
+RecreateTagsFromTagAssignmentsExports -VIServer "vc-dst.corp.local" -TagAssignmentExports $tagExports
+AssignTagsToDSFromExport -VIServer "vc-dst.corp.local" -TagAssignmentExports $tagExports
 ```
 
 ```powershell
 # Recreate tag categories while preserving original EntityType restrictions
-recreateTagCategoriesFromTagAssignmentsExports -VIServer "vc-dst.corp.local" -TagAssignmentExports $tagExports -IgnoreEntityTypes $false
+RecreateTagCategoriesFromTagAssignmentsExports -VIServer "vc-dst.corp.local" -TagAssignmentExports $tagExports -IgnoreEntityTypes $false
 ```
 
-### `getDSColAssociatedStoragePolicies`, `exportSpbmStoragePolicy`, & `recreateSpbmStoragePolicyFromExport`
+### `GetDSColAssociatedStoragePolicies`, `ExportSpbmStoragePolicy`, & `RecreateSpbmStoragePolicyFromExport`
 
 Discovers, exports, and recreates tag-based SPBM storage policies across vCenters.
 
@@ -126,16 +126,16 @@ Discovers, exports, and recreates tag-based SPBM storage policies across vCenter
 ```powershell
 # Find and export storage policies associated with a set of datastores
 $dsCol = Get-Cluster -Name "Cluster01" -Server "vc-src.corp.local" | Get-Datastore
-$policies = getDSColAssociatedStoragePolicies -DSCol $dsCol
+$policies = GetDSColAssociatedStoragePolicies -DSCol $dsCol
 $policyExports = foreach ($sp in $policies) {
-    exportSpbmStoragePolicy -SPBMStoragePolicy $sp
+    ExportSpbmStoragePolicy -SPBMStoragePolicy $sp
 }
 
 # Recreate exported storage policies on the destination vCenter
-recreateSpbmStoragePolicyFromExport -VIServer "vc-dst.corp.local" -StoragePolicyExports $policyExports
+RecreateSpbmStoragePolicyFromExport -VIServer "vc-dst.corp.local" -StoragePolicyExports $policyExports
 ```
 
-### `SetStoragePolicyOnVM`, `exportSpbmVMConfig`, & `setSpbmVMConfigFromExport`
+### `SetStoragePolicyOnVM`, `ExportSpbmVMConfig`, & `SetSpbmVMConfigFromExport`
 
 Applies or migrates VM and virtual hard disk SPBM storage policy configurations.
 
@@ -149,9 +149,9 @@ SetStoragePolicyOnVM -VM "WebApp-01" -StoragePolicy "StoragePolicy-SSD" -VIServe
 ```powershell
 # Export per-VM and per-disk SPBM configuration from source and apply it on destination
 $vm = Get-VM -Name "DB-01" -Server "vc-src.corp.local"
-$vmSpExport = exportSpbmVMConfig -VM $vm
+$vmSpExport = ExportSpbmVMConfig -VM $vm
 
-setSpbmVMConfigFromExport -VIServer "vc-dst.corp.local" -ConfigExport $vmSpExport
+SetSpbmVMConfigFromExport -VIServer "vc-dst.corp.local" -ConfigExport $vmSpExport
 ```
 
 ---
@@ -238,16 +238,16 @@ MigrateHostToVDS `
 
 ## Trunk Port Group Helpers
 
-### `IsDVPGInTrunkMode`, `createPlaceholderPGForTrunk`, `convertPlaceholderPGToTrunk`, & `finalizePlaceholderPG`
+### `IsDVPGInTrunkMode`, `CreatePlaceholderPGForTrunk`, `ConvertPlaceholderPGToTrunk`, & `FinalizePlaceholderPG`
 
 Helper workflow for migrating VLAN trunk-backed Distributed Port Groups when vCloud Director requires a non-trunk port group during External Network creation.
 
-**Parameters (`createPlaceholderPGForTrunk`)**
+**Parameters (`CreatePlaceholderPGForTrunk`)**
 * `-SourceDVPG` *(Mandatory)* — Source trunk-configured Distributed Port Group.
 * `-PlaceholderName` *(Optional, default `PlaceHolder_<SourceDVPG.Name>`)* — Custom placeholder port group name.
 * `-PlaceHolderVLId` *(Optional, `int`, default first start VLAN ID of source range)* — Temporary access VLAN ID.
 
-**Parameters (`finalizePlaceholderPG`)**
+**Parameters (`FinalizePlaceholderPG`)**
 * `-PlaceholderDVPG` *(Mandatory)* — Placeholder Distributed Port Group object.
 * `-NewName` *(Optional, default strips `PlaceHolder_` prefix)* — Final name for the port group after removing the old one.
 
@@ -257,25 +257,25 @@ Helper workflow for migrating VLAN trunk-backed Distributed Port Groups when vCl
 # Check if a port group is in trunk mode and run the full placeholder workflow with defaults
 $dvpg = Get-VDPortgroup -Name "DVPG-Trunk-01" -Server "vc-dst.corp.local"
 if (IsDVPGInTrunkMode -DVPG $dvpg) {
-    $placeholder = createPlaceholderPGForTrunk -SourceDVPG $dvpg
+    $placeholder = CreatePlaceholderPGForTrunk -SourceDVPG $dvpg
     # ... create vCloud External Network referencing $placeholder ...
-    $placeholder = convertPlaceholderPGToTrunk -PlaceholderDVPG $placeholder
-    finalizePlaceholderPG -PlaceholderDVPG $placeholder
+    $placeholder = ConvertPlaceholderPGToTrunk -PlaceholderDVPG $placeholder
+    FinalizePlaceholderPG -PlaceholderDVPG $placeholder
 }
 ```
 
 ```powershell
 # Create a placeholder port group with an explicit name and temporary VLAN ID, then rename on finalize
-$placeholder = createPlaceholderPGForTrunk -SourceDVPG $dvpg -PlaceholderName "TMP_Trunk01" -PlaceHolderVLId 100
-$placeholder = convertPlaceholderPGToTrunk -PlaceholderDVPG $placeholder
-finalizePlaceholderPG -PlaceholderDVPG $placeholder -NewName "DVPG-Trunk-01"
+$placeholder = CreatePlaceholderPGForTrunk -SourceDVPG $dvpg -PlaceholderName "TMP_Trunk01" -PlaceHolderVLId 100
+$placeholder = ConvertPlaceholderPGToTrunk -PlaceholderDVPG $placeholder
+FinalizePlaceholderPG -PlaceholderDVPG $placeholder -NewName "DVPG-Trunk-01"
 ```
 
 ---
 
 ## VM Disk Helpers
 
-### `getVMHDKeyFromHDName` & `getVMHDIdFromDiskSpbmConfig`
+### `GetVMHDKeyFromHDName` & `GetVMHDIdFromDiskSpbmConfig`
 
 Resolves VM virtual disk device keys and SPBM disk instance IDs.
 
@@ -284,11 +284,11 @@ Resolves VM virtual disk device keys and SPBM disk instance IDs.
 ```powershell
 # Get the vSphere device key for "Hard disk 1" on a VM
 $vm = Get-VM -Name "App-01" -Server "vc-src.corp.local"
-getVMHDKeyFromHDName -VM $vm -HDName "Hard disk 1"
+GetVMHDKeyFromHDName -VM $vm -HDName "Hard disk 1"
 ```
 
 ```powershell
 # Extract the disk instance ID from a HardDisk SPBM configuration object
 $diskSpbm = Get-SpbmEntityConfiguration -HardDisk ($vm | Get-HardDisk | Select-Object -First 1)
-getVMHDIdFromDiskSpbmConfig -DiskSpbmConfig $diskSpbm
+GetVMHDIdFromDiskSpbmConfig -DiskSpbmConfig $diskSpbm
 ```

@@ -15,4 +15,4 @@ Import-Module (Join-Path -Path $PSScriptRoot -ChildPath "modules\vcloudModules\v
 $refOrgVDC = Get-OrgVDC -Name $OrgVDCName -Server $SourceCI
 $destinationOrgVDC = Get-OrgVDC -Name $OrgVDCName -Server $DestinationCI
 
-copyOrgVDCNetworkFromReferenceOrgVdc -ReferenceOvDC $refOrgVDC -OrgVDC $destinationOrgVDC
+CopyOrgVDCNetworkFromReferenceOrgVdc -ReferenceOvDC $refOrgVDC -OrgVDC $destinationOrgVDC

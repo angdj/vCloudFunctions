@@ -55,7 +55,7 @@ If ($ClusterName) {
 }
 $VMCol = $VMHCol | Get-VM
 
-## This implicates in redundancy when executing the exportClusterStorageTagAssignments since the same code block is present
+## This implicates in redundancy when executing the ExportClusterStorageTagAssignments since the same code block is present
 ## Ideally, both functions should either take datastore collections as input parameters or cluster/vmhost collections.
 $dsCol = $VMHCol | Get-Datastore
 If ($IgnoreLocalDisks) { $dsCol = $dsCol | where {$_.extensiondata.summary.multiplehostaccess} } 
@@ -70,19 +70,19 @@ $spExportCol = @()
 $vmSPExportCol = @()
 
 If ($ExecutionMode -ne "ImportFromFileOnly") {
-	$tagAssignmentExports = exportClusterStorageTagAssignments -Cluster $VMHCol -NoLocalDatastore $IgnoreLocalDisks
-	$spCol = getDSColAssociatedStoragePolicies -DSCol $dsCol
+	$tagAssignmentExports = ExportClusterStorageTagAssignments -Cluster $VMHCol -NoLocalDatastore $IgnoreLocalDisks
+	$spCol = GetDSColAssociatedStoragePolicies -DSCol $dsCol
 	If ($FilePersistencePath -ne "") {
 		ConvertTo-JSON -InputObject $tagAssignmentExports -Depth 5 | Out-File -FilePath $datastoreTagAssignmentsPath
 		New-Item -ItemType Directory -Path $storagePoliciesDir -Force | Out-Null
 		New-Item -ItemType Directory -Path $vmSPSettingsDir -Force | Out-Null
 		ForEach ($sp in $spCol) {
-			$spExport = exportSpbmStoragePolicy -SPBMStoragePolicy $sp
+			$spExport = ExportSpbmStoragePolicy -SPBMStoragePolicy $sp
 			ConvertTo-JSON -InputObject $spExport -Depth 3 | Out-File -FilePath (Join-Path -Path $storagePoliciesDir -ChildPath "$($sp.name).json")
 			$spExportCol += $spExport
 		}
 		ForEach ($vm in $vmCol) {
-			$vmSPExport = exportSpbmVMConfig -VM $vm
+			$vmSPExport = ExportSpbmVMConfig -VM $vm
 			ConvertTo-JSON -InputObject $vmSPExport -Depth 4 | Out-File -FilePath (Join-Path -Path $vmSPSettingsDir -ChildPath "$($vm.name).json")
 			$vmSPExportCol += $vmSPExport
 		}
@@ -106,14 +106,14 @@ If ($ExecutionMode -ne "ExportToFileOnly") {
 		}
 	}
 	
-	recreateTagCategoriesFromTagAssignmentsExports -TagAssignmentExports $tagAssignmentExports -VIServer $DestinationVC
-	recreateTagsFromTagAssignmentsExports -TagAssignmentExports $tagAssignmentExports -VIServer $DestinationVC
-	assignTagsToDSFromExport -TagAssignmentExports $tagAssignmentExports -VIServer $DestinationVC
+	RecreateTagCategoriesFromTagAssignmentsExports -TagAssignmentExports $tagAssignmentExports -VIServer $DestinationVC
+	RecreateTagsFromTagAssignmentsExports -TagAssignmentExports $tagAssignmentExports -VIServer $DestinationVC
+	AssignTagsToDSFromExport -TagAssignmentExports $tagAssignmentExports -VIServer $DestinationVC
 	
-	recreateSpbmStoragePolicyFromExport -StoragePolicyExports $spExportCol -VIServer $DestinationVC
+	RecreateSpbmStoragePolicyFromExport -StoragePolicyExports $spExportCol -VIServer $DestinationVC
 	ForEach ($vmSPExport in $vmSPExportCol) {
 		Write-Verbose "Iterating VM SP Config for VM: [$($vmSPExport.VMName)]"
 		Write-Verbose "SP Name: [$($vmSPExport.VMSPName)]"
-		setSpbmVMConfigFromExport -ConfigExport $vmSPExport -VIServer $destinationVC -ErrorAction SilentlyContinue
+		SetSpbmVMConfigFromExport -ConfigExport $vmSPExport -VIServer $destinationVC -ErrorAction SilentlyContinue
 	}
 }

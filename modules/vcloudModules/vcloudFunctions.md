@@ -64,11 +64,11 @@ GetCIVMIdStringFromCIVM -CIVM $ciVm
 $viVm = GetVIVMFromCIVMBById -CIVM $ciVm -VIServer "vc-src.corp.local"
 ```
 
-### `getDVPGFromExternalNetwork` & `listExternalNetworksFromPGCollection`
+### `GetDVPGFromExternalNetwork` & `ListExternalNetworksFromPGCollection`
 
 Maps between vCloud External Networks and vSphere Distributed Port Groups.
 
-**Parameters (`listExternalNetworksFromPGCollection`)**
+**Parameters (`ListExternalNetworksFromPGCollection`)**
 * `-PGCollection` *(Mandatory)* — Collection of vSphere Distributed Port Group objects.
 * `-CIServer` *(Mandatory, `string`)* — vCloud Director server name.
 * `-FilterByVC` *(Optional, `boolean`, default `$true`)* — Filters External Networks to only those attached to the same vCenter as `-PGCollection`.
@@ -78,19 +78,19 @@ Maps between vCloud External Networks and vSphere Distributed Port Groups.
 ```powershell
 # Get the backing vSphere DVPG for an External Network
 $extNet = Get-ExternalNetwork -Name "Ext_VLAN100" -Server "vcd-server01.corp.local"
-getDVPGFromExternalNetwork -ExternalNetwork $extNet -VIServer "vc-src.corp.local"
+GetDVPGFromExternalNetwork -ExternalNetwork $extNet -VIServer "vc-src.corp.local"
 ```
 
 ```powershell
 # List External Networks backed by port groups on a specific VDS (filtered by vCenter)
 $pgs = Get-VDSwitch -Name "VDS-Prod" -Server "vc-src.corp.local" | Get-VDPortgroup
-listExternalNetworksFromPGCollection -PGCollection $pgs -CIServer "vcd-server01.corp.local"
+ListExternalNetworksFromPGCollection -PGCollection $pgs -CIServer "vcd-server01.corp.local"
 
 # Same lookup without filtering by vCenter
-listExternalNetworksFromPGCollection -PGCollection $pgs -CIServer "vcd-server01.corp.local" -FilterByVC $false
+ListExternalNetworksFromPGCollection -PGCollection $pgs -CIServer "vcd-server01.corp.local" -FilterByVC $false
 ```
 
-### `getCIVMHardDisks` & `getCIVMHardDiskInstanceIdFromVIVMHardDiskName`
+### `GetCIVMHardDisks` & `GetCIVMHardDiskInstanceIdFromVIVMHardDiskName`
 
 Inspects virtual disks on a vCloud VM and resolves disk instance IDs.
 
@@ -98,9 +98,9 @@ Inspects virtual disks on a vCloud VM and resolves disk instance IDs.
 
 ```powershell
 $ciVm = Get-CIVM -Name "App01" -Server "vcd-server01.corp.local"
-getCIVMHardDisks -CIVM $ciVm
+GetCIVMHardDisks -CIVM $ciVm
 
-getCIVMHardDiskInstanceIdFromVIVMHardDiskName -CIVM $ciVm -HardDiskName "Hard disk 1"
+GetCIVMHardDiskInstanceIdFromVIVMHardDiskName -CIVM $ciVm -HardDiskName "Hard disk 1"
 ```
 
 ---
@@ -152,7 +152,7 @@ CreateVCloudExternalNetwork `
     -ExternalNetworkIPScopeEndAddress "10.10.0.150"
 ```
 
-### `copyVCloudExternalNetwork`
+### `CopyVCloudExternalNetwork`
 
 Copies an existing non-trunk External Network (preserving IP scopes and backing port group name) to a destination vCD.
 
@@ -161,7 +161,7 @@ Copies an existing non-trunk External Network (preserving IP scopes and backing 
 ```powershell
 # Copy an External Network keeping the original name and description
 $refExtNet = Get-ExternalNetwork -Name "Ext_VLAN100" -Server "vcd-src.corp.local"
-copyVCloudExternalNetwork `
+CopyVCloudExternalNetwork `
     -ReferenceExternalNetwork $refExtNet `
     -DestinationCI "vcd-dst.corp.local" `
     -SourceVI "vc-src.corp.local" `
@@ -170,7 +170,7 @@ copyVCloudExternalNetwork `
 
 ```powershell
 # Copy an External Network while overriding its name and description
-copyVCloudExternalNetwork `
+CopyVCloudExternalNetwork `
     -ReferenceExternalNetwork $refExtNet `
     -DestinationCI "vcd-dst.corp.local" `
     -SourceVI "vc-src.corp.local" `
@@ -183,7 +183,7 @@ copyVCloudExternalNetwork `
 
 ## Organizations, Provider vDCs & Org vDCs
 
-### `copyOrg`
+### `CopyOrg`
 
 Copies an Organization (name, full name, description, and settings) to a destination vCD server.
 
@@ -191,10 +191,10 @@ Copies an Organization (name, full name, description, and settings) to a destina
 
 ```powershell
 $refOrg = Get-Org -Name "TenantA" -Server "vcd-src.corp.local"
-copyOrg -ReferenceOrg $refOrg -DestinationCI "vcd-dst.corp.local"
+CopyOrg -ReferenceOrg $refOrg -DestinationCI "vcd-dst.corp.local"
 ```
 
-### `createProviderVDC` & `PrepareCIHost`
+### `CreateProviderVDC` & `PrepareCIHost`
 
 Creates a Provider vDC backed by a vSphere Cluster/Resource Pool and optionally prepares hosts.
 
@@ -202,7 +202,7 @@ Creates a Provider vDC backed by a vSphere Cluster/Resource Pool and optionally 
 
 ```powershell
 # Create a Provider vDC with custom hardware version, host credentials, and storage policies
-createProviderVDC `
+CreateProviderVDC `
     -DestinationCI "vcd-dst.corp.local" `
     -ResourcePoolName "Cluster01" `
     -ProviderVDCName "PvDC-Prod-01" `
@@ -214,7 +214,7 @@ createProviderVDC `
 
 ```powershell
 # Create a Provider vDC using defaults (vmx-11 and "*" catch-all storage policy)
-createProviderVDC `
+CreateProviderVDC `
     -DestinationCI "vcd-dst.corp.local" `
     -ResourcePoolName "Cluster02" `
     -ProviderVDCName "PvDC-Dev-01"
@@ -223,7 +223,7 @@ createProviderVDC `
 PrepareCIHost -CIServer "vcd-dst.corp.local" -Username "root" -Password "ChangeMe123!" -HostName "esxi01.corp.local"
 ```
 
-### `createOrgVDC` & `copyOrgVDC`
+### `CreateOrgVDC` & `CopyOrgVDC`
 
 Creates a new Organization vDC from scratch or copies settings from a reference Organization vDC.
 
@@ -231,7 +231,7 @@ Creates a new Organization vDC from scratch or copies settings from a reference 
 
 ```powershell
 # Create a new AllocationVApp Org vDC with explicit resource quotas and storage policies
-createOrgVDC `
+CreateOrgVDC `
     -Org (Get-Org -Name "TenantA" -Server "vcd-dst.corp.local") `
     -ProviderVDC (Get-ProviderVDC -Name "PvDC-Prod-01" -Server "vcd-dst.corp.local") `
     -OvDCName "TenantA-Prod" `
@@ -254,7 +254,7 @@ createOrgVDC `
 
 ```powershell
 # Copy an existing Org vDC keeping its original name, settings, and storage profiles
-copyOrgVDC `
+CopyOrgVDC `
     -DestinationOrg (Get-Org -Name "TenantA" -Server "vcd-dst.corp.local") `
     -DestinationProviderVDC (Get-ProviderVDC -Name "PvDC-Prod-01" -Server "vcd-dst.corp.local") `
     -ReferenceOrgVDC (Get-OrgVDC -Name "TenantA-Prod" -Server "vcd-src.corp.local")
@@ -262,7 +262,7 @@ copyOrgVDC `
 
 ```powershell
 # Copy an Org vDC using the "*" catch-all storage profile and overriding its name and provisioning flags
-copyOrgVDC `
+CopyOrgVDC `
     -DestinationOrg (Get-Org -Name "TenantA" -Server "vcd-dst.corp.local") `
     -DestinationProviderVDC (Get-ProviderVDC -Name "PvDC-Prod-01" -Server "vcd-dst.corp.local") `
     -ReferenceOrgVDC (Get-OrgVDC -Name "TenantA-Prod" -Server "vcd-src.corp.local") `
@@ -274,7 +274,7 @@ copyOrgVDC `
     -ThinProvisioned $true
 ```
 
-### `createOrgVDCNetwork`, `copyOrgVDCNetworkFromReferenceOrgVdc`, & `removeOrgVDCNetworks`
+### `CreateOrgVDCNetwork`, `CopyOrgVDCNetworkFromReferenceOrgVdc`, & `RemoveOrgVDCNetworks`
 
 Manages direct-connected Org vDC networks.
 
@@ -282,7 +282,7 @@ Manages direct-connected Org vDC networks.
 
 ```powershell
 # Create a single direct Org vDC Network
-createOrgVDCNetwork `
+CreateOrgVDCNetwork `
     -ExternalNetwork (Get-ExternalNetwork -Name "Ext_VLAN100" -Server "vcd-dst.corp.local") `
     -OrgVDC (Get-OrgVDC -Name "TenantA-Prod" -Server "vcd-dst.corp.local") `
     -OrgVDCNetworkName "TenantA_VLAN100" `
@@ -292,19 +292,19 @@ createOrgVDCNetwork `
 
 ```powershell
 # Copy all Org vDC networks from a source Org vDC to a destination Org vDC
-copyOrgVDCNetworkFromReferenceOrgVdc `
+CopyOrgVDCNetworkFromReferenceOrgVdc `
     -ReferenceOvDC (Get-OrgVDC -Name "TenantA-Prod" -Server "vcd-src.corp.local") `
     -OrgVDC (Get-OrgVDC -Name "TenantA-Prod" -Server "vcd-dst.corp.local")
 
 # Remove all available Org vDC networks from an Org vDC
-removeOrgVDCNetworks -OvDC (Get-OrgVDC -Name "TenantA-Test" -Server "vcd-dst.corp.local")
+RemoveOrgVDCNetworks -OvDC (Get-OrgVDC -Name "TenantA-Test" -Server "vcd-dst.corp.local")
 ```
 
 ---
 
 ## vApps, VMs & Networking
 
-### `exportVAppToJSON`, `importVAppFromJSON`, & `importVAppFromJSONVAppExists`
+### `ExportVAppToJSON`, `ImportVAppFromJSON`, & `ImportVAppFromJSONVAppExists`
 
 Exports vApp definitions (networks, VMs, storage profiles, and NIC connections) to JSON and imports them into a destination vCD.
 
@@ -312,7 +312,7 @@ Exports vApp definitions (networks, VMs, storage profiles, and NIC connections) 
 
 ```powershell
 # Export a vApp definition to an explicit JSON file path
-exportVAppToJSON `
+ExportVAppToJSON `
     -vAppName "vApp-WebTier" `
     -SourceCI "vcd-src.corp.local" `
     -JSONFilePath "C:\vcd-exports\vApp-WebTier.json"
@@ -320,7 +320,7 @@ exportVAppToJSON `
 
 ```powershell
 # Import a vApp and its VMs from JSON, honoring VM/disk SPBM storage policies
-importVAppFromJSON `
+ImportVAppFromJSON `
     -JSONFilePath "C:\vcd-exports\vApp-WebTier.json" `
     -DestinationCI "vcd-dst.corp.local" `
     -DestinationVI "vc-dst.corp.local" `
@@ -329,14 +329,14 @@ importVAppFromJSON `
 
 ```powershell
 # Troubleshooting: import remaining VMs into an already-created vApp (prompts per VM)
-importVAppFromJSONVAppExists `
+ImportVAppFromJSONVAppExists `
     -JSONFilePath "C:\vcd-exports\vApp-WebTier.json" `
     -DestinationCI "vcd-dst.corp.local" `
     -DestinationVI "vc-dst.corp.local" `
     -UseVMSpbmConfig $false
 ```
 
-### `importVMIntoVApp`
+### `ImportVMIntoVApp`
 
 Imports a vSphere VM into an existing or newly created vCloud vApp.
 
@@ -344,7 +344,7 @@ Imports a vSphere VM into an existing or newly created vCloud vApp.
 
 ```powershell
 # Import a VM into an existing vApp using an explicit vCD storage profile
-importVMIntoVApp `
+ImportVMIntoVApp `
     -DestinationCIServer "vcd-dst.corp.local" `
     -DestinationVIServer "vc-dst.corp.local" `
     -OrgVdcName "TenantA-Prod" `
@@ -358,7 +358,7 @@ importVMIntoVApp `
 
 ```powershell
 # Create a new vApp and import a VM preserving per-disk SPBM policies (cloning instead of moving)
-importVMIntoVApp `
+ImportVMIntoVApp `
     -DestinationCIServer "vcd-dst.corp.local" `
     -DestinationVIServer "vc-dst.corp.local" `
     -OrgVdcName "TenantA-Prod" `
@@ -369,7 +369,7 @@ importVMIntoVApp `
     -SourceMove $false
 ```
 
-### `copyvAppNetworks` & `newvAppNetworkFromOvDCNetwork`
+### `CopyVAppNetworks` & `NewVAppNetworkFromOvDCNetwork`
 
 Configures vApp network sections from either a reference vApp or an Org vDC network.
 
@@ -377,24 +377,24 @@ Configures vApp network sections from either a reference vApp or an Org vDC netw
 
 ```powershell
 # Copy all vApp network configurations from a source vApp to a destination vApp
-copyvAppNetworks `
+CopyVAppNetworks `
     -DestinationvApp (Get-CIVApp -Name "vApp-WebTier" -Server "vcd-dst.corp.local") `
     -SourcevApp (Get-CIVApp -Name "vApp-WebTier" -Server "vcd-src.corp.local")
 ```
 
 ```powershell
 # Attach a single Org vDC Network to a vApp (with explicit DestinationOvDC)
-newvAppNetworkFromOvDCNetwork `
+NewVAppNetworkFromOvDCNetwork `
     -vApp (Get-CIVApp -Name "vApp-WebTier" -Server "vcd-dst.corp.local") `
     -DestinationOvDC (Get-OrgVDC -Name "TenantA-Prod" -Server "vcd-dst.corp.local") `
     -OrgVDCNetworkName "TenantA_VLAN100"
 ```
 
-### `setCIVMNetworkConnection` & `copyCIVMNetworkConnections`
+### `SetCIVMNetworkConnection` & `CopyCIVMNetworkConnections`
 
 Configures vCloud VM NIC connections individually or by copying from a reference VM.
 
-**Parameters (`setCIVMNetworkConnection`)**
+**Parameters (`SetCIVMNetworkConnection`)**
 * `-CIVM` *(Mandatory)* — Destination vCloud VM object.
 * `-NetworkConnectionIndex` *(Mandatory, `int`)* — NIC index (e.g., `0`, `1`).
 * `-NetworkToConnect` *(Mandatory, `string`)* — vApp network name.
@@ -407,7 +407,7 @@ Configures vCloud VM NIC connections individually or by copying from a reference
 ```powershell
 # Connect NIC 0 to a vApp network with a static MANUAL IP address
 $ciVm = Get-CIVM -Name "Web01" -Server "vcd-dst.corp.local"
-setCIVMNetworkConnection `
+SetCIVMNetworkConnection `
     -CIVM $ciVm `
     -NetworkConnectionIndex 0 `
     -NetworkToConnect "TenantA_VLAN100" `
@@ -418,7 +418,7 @@ setCIVMNetworkConnection `
 
 ```powershell
 # Connect NIC 1 using POOL allocation while leaving it disconnected
-setCIVMNetworkConnection `
+SetCIVMNetworkConnection `
     -CIVM $ciVm `
     -NetworkConnectionIndex 1 `
     -NetworkToConnect "TenantA_Backup" `
@@ -428,7 +428,7 @@ setCIVMNetworkConnection `
 
 ```powershell
 # Copy all NIC network connections from a reference vCloud VM
-copyCIVMNetworkConnections `
+CopyCIVMNetworkConnections `
     -DestinationCIVM (Get-CIVM -Name "Web01" -Server "vcd-dst.corp.local") `
     -ReferenceCIVM (Get-CIVM -Name "Web01" -Server "vcd-src.corp.local")
 ```
@@ -437,7 +437,7 @@ copyCIVMNetworkConnections `
 
 ## Metadata & Troubleshooting
 
-### `getObjectMetadata` & `copyObjectMetadata`
+### `GetObjectMetadata` & `CopyObjectMetadata`
 
 Reads and copies vCloud Director metadata across vApps, VMs, or other metadata-capable objects.
 
@@ -446,14 +446,14 @@ Reads and copies vCloud Director metadata across vApps, VMs, or other metadata-c
 ```powershell
 # Inspect metadata on a vCloud vApp
 $srcVApp = Get-CIVApp -Name "vApp-WebTier" -Server "vcd-src.corp.local"
-getObjectMetadata -Object $srcVApp
+GetObjectMetadata -Object $srcVApp
 
 # Copy metadata from source vApp to destination vApp
 $dstVApp = Get-CIVApp -Name "vApp-WebTier" -Server "vcd-dst.corp.local"
-copyObjectMetadata -SourceObject $srcVApp -DestinationObject $dstVApp
+CopyObjectMetadata -SourceObject $srcVApp -DestinationObject $dstVApp
 ```
 
-### `removeCIVMFromCIInventory`
+### `RemoveCIVMFromCIInventory`
 
 Troubleshooting helper that unregisters a VM from vSphere (without deleting disks), removes it from vCD inventory, and re-registers it in vSphere.
 
@@ -467,10 +467,10 @@ Troubleshooting helper that unregisters a VM from vSphere (without deleting disk
 ```powershell
 # Remove an already powered-off VM from vCD while preserving it in vSphere
 $ciVm = Get-CIVM -Name "StuckVM01" -Server "vcd-dst.corp.local"
-removeCIVMFromCIInventory -CIVM $ciVm -VIServer "vc-dst.corp.local"
+RemoveCIVMFromCIInventory -CIVM $ciVm -VIServer "vc-dst.corp.local"
 ```
 
 ```powershell
 # Force power off the VM before removing from vCD and re-registering in vSphere
-removeCIVMFromCIInventory -CIVM $ciVm -VIServer "vc-dst.corp.local" -PowerOff $true
+RemoveCIVMFromCIInventory -CIVM $ciVm -VIServer "vc-dst.corp.local" -PowerOff $true
 ```

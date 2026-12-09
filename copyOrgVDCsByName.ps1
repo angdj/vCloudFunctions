@@ -25,5 +25,5 @@ ForEach ($OrgVDCName in $OrgVDCNames) {
 	
 	$RefOvDC = Get-OrgVDC -Name $OrgVDCName -Server $SourceCI
 	
-	copyOrgVDC -DestinationOrg $DestinationOrg -DestinationProviderVDC $DestinationProviderVDC -ReferenceOrgVDC $RefOvDC
+	CopyOrgVDC -DestinationOrg $DestinationOrg -DestinationProviderVDC $DestinationProviderVDC -ReferenceOrgVDC $RefOvDC
 }

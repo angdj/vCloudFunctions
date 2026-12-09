@@ -81,7 +81,7 @@ function SetStoragePolicyOnVM {
 	
 }
 
-function exportSpbmVMConfig {
+function ExportSpbmVMConfig {
 	Param (
 		[Parameter(Mandatory=$true)]
 		$VM
@@ -108,7 +108,7 @@ function exportSpbmVMConfig {
 	$VMSPConfigExport
 }
 
-function setSpbmVMConfigFromExport {
+function SetSpbmVMConfigFromExport {
 	Param (
 		[Parameter(Mandatory=$true)]
 		$VIServer,
@@ -135,7 +135,7 @@ function setSpbmVMConfigFromExport {
 	}
 }
 
-function exportClusterStorageTagAssignments {
+function ExportClusterStorageTagAssignments {
 	Param (
 		[Parameter(Mandatory=$true)]
 		$Cluster,
@@ -149,18 +149,18 @@ function exportClusterStorageTagAssignments {
 	
 	$dsColTagAssignmentDefinitions = @()
 	ForEach ($ds in $dsCol) {
-		$dsColTagAssignmentDefinitions += exportDSTagAssignments -Datastore $ds
+		$dsColTagAssignmentDefinitions += ExportDSTagAssignments -Datastore $ds
 	}
 	
 	$dsClCol = $dsCol | Get-DatastoreCluster
 	ForEach ($dsCl in $dsClCol) {
-		$dsColTagAssignmentDefinitions += exportDSTagAssignments -Datastore $dsCl
+		$dsColTagAssignmentDefinitions += ExportDSTagAssignments -Datastore $dsCl
 	}
 	
 	$dsColTagAssignmentDefinitions
 }
 
-function exportDSTagAssignments {
+function ExportDSTagAssignments {
 	Param (
 		[Parameter(Mandatory=$true)]
 		$Datastore
@@ -183,7 +183,7 @@ function exportDSTagAssignments {
 	$DSTagAssigmentsExport
 }
 
-function recreateTagCategoriesFromTagAssignmentsExports {
+function RecreateTagCategoriesFromTagAssignmentsExports {
 	Param (
 		[Parameter(Mandatory=$true)]
 		$VIServer,
@@ -207,7 +207,7 @@ function recreateTagCategoriesFromTagAssignmentsExports {
 	}
 }
 
-function recreateTagsFromTagAssignmentsExports {
+function RecreateTagsFromTagAssignmentsExports {
 	Param (
 		[Parameter(Mandatory=$true)]
 		$VIServer,
@@ -223,7 +223,7 @@ function recreateTagsFromTagAssignmentsExports {
 	}
 }
 
-function assignTagsToDSFromExport {
+function AssignTagsToDSFromExport {
 	Param (
 		[Parameter(Mandatory=$true)]
 		$VIServer,
@@ -243,12 +243,12 @@ function assignTagsToDSFromExport {
 	}
 }
 
-function getDSColAssociatedStoragePolicies {
+function GetDSColAssociatedStoragePolicies {
 	Param (
 		[Parameter(Mandatory=$true)]
 		$DSCol
 	)
-	$VIServer = getServerFromUid $DSCol[0]
+	$VIServer = GetServerFromUid $DSCol[0]
 	$uniqueTags = ($DSCol | Get-TagAssignment).tag | Select -unique
 	If ($uniqueTags.count -lt 1) {return $null}
 	
@@ -261,7 +261,7 @@ function getDSColAssociatedStoragePolicies {
 	$associatedSpbmStorPolCol
 }
 
-function exportSpbmStoragePolicy {
+function ExportSpbmStoragePolicy {
 	Param (
 		[Parameter(Mandatory=$true)]
 		$SPBMStoragePolicy
@@ -274,7 +274,7 @@ function exportSpbmStoragePolicy {
 	$SimpleSPExport
 }
 
-function recreateSpbmStoragePolicyFromExport {
+function RecreateSpbmStoragePolicyFromExport {
 	Param (
 		[Parameter(Mandatory=$true)]
 		$VIServer,
@@ -396,7 +396,7 @@ function IsDVPGInTrunkMode {
 	} Else {return $false}
 }
 
-function createPlaceholderPGForTrunk {
+function CreatePlaceholderPGForTrunk {
 	Param (
 		[Parameter(Mandatory=$true)]
 		$SourceDVPG,
@@ -420,7 +420,7 @@ function createPlaceholderPGForTrunk {
 	}
 }
 
-function convertPlaceholderPGToTrunk {
+function ConvertPlaceholderPGToTrunk {
 	Param (
 		[Parameter(Mandatory=$true)]
 		$PlaceholderDVPG
@@ -437,7 +437,7 @@ function convertPlaceholderPGToTrunk {
  
 }
 
-function finalizePlaceholderPG {
+function FinalizePlaceholderPG {
 	Param (
 		[Parameter(Mandatory=$true)]
 		$PlaceholderDVPG,
@@ -464,7 +464,7 @@ function finalizePlaceholderPG {
 	Set-VDPortgroup -Name $NewName -VDPortgroup $PlaceholderDVPG -Confirm:$false
 }
 
-function getVMHDKeyFromHDName {
+function GetVMHDKeyFromHDName {
 	Param (
 		[Parameter(Mandatory=$true)]
 		$VM,
@@ -478,7 +478,7 @@ function getVMHDKeyFromHDName {
 	$HD.key
 }
 
-function getVMHDIdFromDiskSpbmConfig {
+function GetVMHDIdFromDiskSpbmConfig {
 	Param (
 		[Parameter(Mandatory=$true)]
 		$DiskSpbmConfig

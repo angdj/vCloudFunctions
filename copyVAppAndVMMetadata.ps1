@@ -17,12 +17,12 @@ ForEach ($vAppName in $vAppNames) {
 	$srcVApp = Get-CIVApp -Name $vAppName -Server $SourceCI
 	$destVApp = Get-CIVApp -Name $vAppName -Server $DestinationCI
 	
-	copyObjectMetadata -SourceObject $srcVApp -DestinationObject $destVApp
+	CopyObjectMetadata -SourceObject $srcVApp -DestinationObject $destVApp
 	
 	$CIVMCol = Get-CIVM -vApp $vApp -Server $SourceCI
 	ForEach ($srcCIVM in $CIVMCol) {
 		
 		$destCIVM = Get-CIVM -Name $srcCIVM.Name -vApp $destVApp -Server $DestinationCI
-		copyObjectMetadata -SourceObject $srcCIVM -DestinationObject $destCIVM	
+		CopyObjectMetadata -SourceObject $srcCIVM -DestinationObject $destCIVM	
 	}
 }

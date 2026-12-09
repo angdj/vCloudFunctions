@@ -28,4 +28,4 @@ If ($VDS[0].Gettype.Name -like "*string*") {
 
 $VDPGCol = $VDSCol | Get-VDPortGroup
 
-listExternalNetworksFromPGCollection -PGCollection $VDPGCol -CIServer $SourceCI
+ListExternalNetworksFromPGCollection -PGCollection $VDPGCol -CIServer $SourceCI

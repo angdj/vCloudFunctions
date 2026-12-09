@@ -29,7 +29,7 @@ ForEach ($ExternalNetworkName in $ExternalNetworkNames) {
 	Write-Verbose "Iterating External Network [$($refExternalNetwork.Name)] with VLANID $($refExternalNetwork.VLANID)"
 	If ($refExternalNetwork.VlanId -eq 4095) {$extNetsWithTrunkVLANBacking += $refExternalNetwork}
 	Else {
-		copyVCloudExternalNetwork -ReferenceExternalNetwork $refExternalNetwork -DestinationCI $DestinationCI -SourceVI $SourceVC `
+		CopyVCloudExternalNetwork -ReferenceExternalNetwork $refExternalNetwork -DestinationCI $DestinationCI -SourceVI $SourceVC `
 		 -DestinationVI $DestinationVC
 	}
 }
@@ -38,7 +38,7 @@ If (-not $MigrateTrunkVLANs) {return}
 
 ForEach ($trunkExtNet in $extNetsWithTrunkVLANBacking) {
 	
-	$srcdvpg = getDVPGFromExternalNetwork -ExternalNetwork $trunkExtNet -VIServer $SourceVC
+	$srcdvpg = GetDVPGFromExternalNetwork -ExternalNetwork $trunkExtNet -VIServer $SourceVC
 	$dvpg = Get-VDPortgroup -Name $srcdvpg.name -Server $DestinationVC
 	Write-Verbose "Found Port group [$($dvpg.name)]"
 	If (IsDVPGInTrunkMode -DVPG $dvpg) {
@@ -49,14 +49,14 @@ ForEach ($trunkExtNet in $extNetsWithTrunkVLANBacking) {
 		$ExternalNetworkIPScopeDNS1 = $trunkExtNet.ExtensionData.Configuration.IpScopes.ipscope[0].Dns1
 		$ExternalNetworkIPScopeDNS2 = $trunkExtNet.ExtensionData.Configuration.IpScopes.ipscope[0].Dns2
 		$ExternalNetworkIPScopeDNSSuffix = $trunkExtNet.ExtensionData.Configuration.IpScopes.ipscope[0].DnsSuffix
-		$placeholderDVPG = createPlaceHolderPGForTrunk -SourceDVPG $dvpg
+		$placeholderDVPG = CreatePlaceholderPGForTrunk -SourceDVPG $dvpg
 		Sleep 20
 		$newExtNet = CreateVCloudExternalNetwork -DestinationCI $DestinationCI -DestinationVI $DestinationVC -PortGroupName $placeholderDVPG.Name `
 		 -ExternalNetworkName $trunkExtNet.Name -ExternalNetworkDescription $trunkExtNet.Description -ExternalNetworkIPScopeDNS1 $ExternalNetworkIPScopeDNS1 `
 		 -ExternalNetworkIPScopeDNS2 $ExternalNetworkIPScopeDNS2 -ExternalNetworkIPScopeDNSSuffix $ExternalNetworkIPScopeDNSSuffix `
 		 -ExternalNetworkIPScopeGW $ExternalNetworkIPScopeGW -ExternalNetworkIPScopeMask $ExternalNetworkIPScopeMask `
 		 -ExternalNetworkIPScopeStartAddress $ExternalNetworkIPScopeStartAddress -ExternalNetworkIPScopeEndAddress $ExternalNetworkIPScopeEndAddress
-		$placeholderDVPG = convertPlaceholderPGToTrunk -PlaceholderDVPG $placeholderDVPG
+		$placeholderDVPG = ConvertPlaceholderPGToTrunk -PlaceholderDVPG $placeholderDVPG
 		
 		$netAdaptersOnDVPG = Get-NetworkAdapter -RelatedObject $dvpg
 		Write-Verbose "$($netAdaptersOnDVPG.Count) network adapter(s) were found on port group [$($dvpg.name)]"
@@ -70,7 +70,7 @@ ForEach ($trunkExtNet in $extNetsWithTrunkVLANBacking) {
 		Write-Verbose "$($netAdaptersOnDVPG.Count) network adapter(s) remain on port group [$($dvpg.name)]"
 		
 		If ($netAdaptersOnDVPG.Count -eq 0) {
-			finalizePlaceholderPG -PlaceholderDVPG $placeholderDVPG -NewName $dvpg.name
+			FinalizePlaceholderPG -PlaceholderDVPG $placeholderDVPG -NewName $dvpg.name
 		}
 		
 		

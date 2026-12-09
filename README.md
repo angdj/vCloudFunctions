@@ -33,16 +33,16 @@ Shared parsing utilities used across the vSphere and vCloud modules:
 ### [`modules/vsphereModules/vsphereFunctions.psm1`](modules/vsphereModules/vsphereFunctions.psm1) ([Examples](modules/vsphereModules/vsphereFunctions.md))
 Core vSphere and PowerCLI helper functions (depends on `commonFunctions.psm1`):
 * **Folder & Inventory Helpers**: `ProtectedGetFolderParent`, `ProtectedGetFullPath`, `GetFolderDC`, `GetFolderPath`
-* **Tags & SPBM Storage Policies**: `SetStoragePolicyOnVM`, `exportSpbmVMConfig`, `setSpbmVMConfigFromExport`, `exportClusterStorageTagAssignments`, `exportDSTagAssignments`, `recreateTagCategoriesFromTagAssignmentsExports`, `recreateTagsFromTagAssignmentsExports`, `assignTagsToDSFromExport`, `getDSColAssociatedStoragePolicies`, `exportSpbmStoragePolicy`, `recreateSpbmStoragePolicyFromExport`, `getVMHDKeyFromHDName`, `getVMHDIdFromDiskSpbmConfig`
+* **Tags & SPBM Storage Policies**: `SetStoragePolicyOnVM`, `ExportSpbmVMConfig`, `SetSpbmVMConfigFromExport`, `ExportClusterStorageTagAssignments`, `ExportDSTagAssignments`, `RecreateTagCategoriesFromTagAssignmentsExports`, `RecreateTagsFromTagAssignmentsExports`, `AssignTagsToDSFromExport`, `GetDSColAssociatedStoragePolicies`, `ExportSpbmStoragePolicy`, `RecreateSpbmStoragePolicyFromExport`, `GetVMHDKeyFromHDName`, `GetVMHDIdFromDiskSpbmConfig`
 * **Host & VDS Migration**: `MigrateVMHostToAnotherVCenter`, `AddVMHostsToDestinationVDS`, `MigrateHostToVDS`
-* **Trunk Port Group Helpers**: `IsDVPGInTrunkMode`, `createPlaceholderPGForTrunk`, `convertPlaceholderPGToTrunk`, `finalizePlaceholderPG`
+* **Trunk Port Group Helpers**: `IsDVPGInTrunkMode`, `CreatePlaceholderPGForTrunk`, `ConvertPlaceholderPGToTrunk`, `FinalizePlaceholderPG`
 
 ### [`modules/vcloudModules/vcloudFunctions.psm1`](modules/vcloudModules/vcloudFunctions.psm1) ([Examples](modules/vcloudModules/vcloudFunctions.md))
 Core vCloud Director API and PowerCLI helper functions (depends on `commonFunctions.psm1` and `vsphereFunctions.psm1`):
-* **Admin & Lookup Helpers**: `GetCIServerAdminFromServerName`, `GetCIServerAdminExtensionFromServerName`, `GetOrgVDCAvailableNetworksFromOrgVDC`, `GetDVPGMoRefValueFromOrgVDCNetwork`, `GetCIVMIdStringFromCIVM`, `GetVIVMFromCIVMBById`, `getDVPGFromExternalNetwork`, `listExternalNetworksFromPGCollection`, `getCIVMHardDisks`, `getCIVMHardDiskInstanceIdFromVIVMHardDiskName`
-* **External Networks**: `CreateVCloudExternalNetwork`, `copyVCloudExternalNetwork`
-* **Organizations, Provider vDCs & Org vDCs**: `copyOrg`, `createProviderVDC`, `PrepareCIHost`, `createOrgVDC`, `copyOrgVDC`, `createOrgVDCNetwork`, `copyOrgVDCNetworkFromReferenceOrgVdc`, `removeOrgVDCNetworks`
-* **vApps, VMs & Networking**: `exportVAppToJSON`, `importVAppFromJSON`, `importVAppFromJSONVAppExists`, `importVMIntoVApp`, `copyvAppNetworks`, `newvAppNetworkFromOvDCNetwork`, `setCIVMNetworkConnection`, `copyCIVMNetworkConnections`
-* **Metadata & Troubleshooting**: `getObjectMetadata`, `copyObjectMetadata`, `removeCIVMFromCIInventory`
+* **Admin & Lookup Helpers**: `GetCIServerAdminFromServerName`, `GetCIServerAdminExtensionFromServerName`, `GetOrgVDCAvailableNetworksFromOrgVDC`, `GetDVPGMoRefValueFromOrgVDCNetwork`, `GetCIVMIdStringFromCIVM`, `GetVIVMFromCIVMBById`, `GetDVPGFromExternalNetwork`, `ListExternalNetworksFromPGCollection`, `GetCIVMHardDisks`, `GetCIVMHardDiskInstanceIdFromVIVMHardDiskName`
+* **External Networks**: `CreateVCloudExternalNetwork`, `CopyVCloudExternalNetwork`
+* **Organizations, Provider vDCs & Org vDCs**: `CopyOrg`, `CreateProviderVDC`, `PrepareCIHost`, `CreateOrgVDC`, `CopyOrgVDC`, `CreateOrgVDCNetwork`, `CopyOrgVDCNetworkFromReferenceOrgVdc`, `RemoveOrgVDCNetworks`
+* **vApps, VMs & Networking**: `ExportVAppToJSON`, `ImportVAppFromJSON`, `ImportVAppFromJSONVAppExists`, `ImportVMIntoVApp`, `CopyVAppNetworks`, `NewVAppNetworkFromOvDCNetwork`, `SetCIVMNetworkConnection`, `CopyCIVMNetworkConnections`
+* **Metadata & Troubleshooting**: `GetObjectMetadata`, `CopyObjectMetadata`, `RemoveCIVMFromCIInventory`
 
 > **Note:** [`modules/vcloudModules/vcloudFunctions-bug.psm1`](modules/vcloudModules/vcloudFunctions-bug.psm1) is an alternate version of `vcloudFunctions.psm1` kept as a workaround for PowerCLI versions where `VMware.VimAutomation.Cloud.Views.VimObjectRef` is exposed as `VimObjectRef1`.
