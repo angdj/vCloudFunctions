@@ -45,4 +45,8 @@ Core vCloud Director API and PowerCLI helper functions (depends on `commonFuncti
 * **vApps, VMs & Networking**: `ExportVAppToJSON`, `ImportVAppFromJSON`, `ImportVAppFromJSONVAppExists`, `ImportVMIntoVApp`, `CopyVAppNetworks`, `NewVAppNetworkFromOvDCNetwork`, `SetCIVMNetworkConnection`, `CopyCIVMNetworkConnections`
 * **Metadata & Troubleshooting**: `GetObjectMetadata`, `CopyObjectMetadata`, `RemoveCIVMFromCIInventory`
 
-> **Note:** [`modules/vcloudModules/vcloudFunctions-bug.psm1`](modules/vcloudModules/vcloudFunctions-bug.psm1) is an alternate version of `vcloudFunctions.psm1` kept as a workaround for PowerCLI versions where `VMware.VimAutomation.Cloud.Views.VimObjectRef` is exposed as `VimObjectRef1`.
+> **PowerCLI `VimObjectRef` / `VimObjectRef1`:** some PowerCLI builds declare vCloud object references as `VMware.VimAutomation.Cloud.Views.VimObjectRef1` (and `VMWProviderVdcParams.ResourcePoolRefs` as `VimObjectRef1[]` instead of a `VimObjectRefs` container). `vcloudFunctions.psm1` now detects this at run time, by reading the type the property declares, and works on either kind of build. The former `vcloudFunctions-bug.psm1` fork has been removed. Its only meaningful differences from the main module were these type names. Everything else it changed was leftover debug code and regressions.
+>
+> **Breaking change:** `CreateProviderVDC -DefaultUser/-DefaultPassword` is now `-DefaultCredential [PSCredential]`, and `PrepareCIHost -Username/-Password` is now `-Credential [PSCredential]`.
+>
+> **Copy scripts are re-runnable:** the `copy*ByName.ps1` scripts skip any Organization, Org vDC, Org vDC network or External Network that already exists on the destination. `copyVAppAndVMMetadata.ps1` skips any vApp or VM that is missing on the destination.

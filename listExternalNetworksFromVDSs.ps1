@@ -16,7 +16,7 @@ If ($VDS.Count -lt 1) {
 	Write-Host "No VDS was specified or found"
 	Return -1
 }
-If ($VDS[0].Gettype.Name -like "*string*") {
+If ($VDS[0].GetType().Name -like "*string*") {
 	Write-Verbose "VDS parameter was populated with string from analysing its first index"
 	Write-Verbose "Searching source vCenter [$($SourceVC)] for VDSs with names from the list provided by the VDS parameter"
 	$VDSCol = Get-VDSwitch -Name $VDS -Server $SourceVC -ErrorAction SilentlyContinue

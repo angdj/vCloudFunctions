@@ -25,7 +25,16 @@ Import-Module (Join-Path -Path $PSScriptRoot -ChildPath "modules\vcloudModules\v
 
 $extNetsWithTrunkVLANBacking = @()
 ForEach ($ExternalNetworkName in $ExternalNetworkNames) {
-	$refExternalNetwork = Get-ExternalNetwork -Name $ExternalNetworkName -Server $SourceCI
+	$refExternalNetwork = Get-ExternalNetwork -Name $ExternalNetworkName -Server $SourceCI -ErrorAction SilentlyContinue
+	If (@($refExternalNetwork).Count -ne 1) {
+		Write-Host "Skipping External Network [$($ExternalNetworkName)]: none or more than one (1) found on source [$($SourceCI)]"
+		Continue
+	}
+	## Checked before the trunk/non-trunk split so that both creation paths are covered
+	If (Get-ExternalNetwork -Name $ExternalNetworkName -Server $DestinationCI -ErrorAction SilentlyContinue) {
+		Write-Host "External Network [$($ExternalNetworkName)] already exists on destination [$($DestinationCI)]. Skipping."
+		Continue
+	}
 	Write-Verbose "Iterating External Network [$($refExternalNetwork.Name)] with VLANID $($refExternalNetwork.VLANID)"
 	If ($refExternalNetwork.VlanId -eq 4095) {$extNetsWithTrunkVLANBacking += $refExternalNetwork}
 	Else {
