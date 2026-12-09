@@ -206,8 +206,7 @@ CreateProviderVDC `
     -DestinationCI "vcd-dst.corp.local" `
     -ResourcePoolName "Cluster01" `
     -ProviderVDCName "PvDC-Prod-01" `
-    -DefaultUser "root" `
-    -DefaultPassword "ChangeMe123!" `
+    -DefaultCredential (Get-Credential -UserName "root" -Message "ESXi host credential") `
     -HighestSupportedHardwareVersion "vmx-11" `
     -StoragePolicyNames @("StoragePolicy-SAS", "StoragePolicy-SSD")
 ```
@@ -220,7 +219,8 @@ CreateProviderVDC `
     -ProviderVDCName "PvDC-Dev-01"
 
 # Prepare a specific ESXi host inside vCD
-PrepareCIHost -CIServer "vcd-dst.corp.local" -Username "root" -Password "ChangeMe123!" -HostName "esxi01.corp.local"
+$hostCred = Get-Credential -UserName "root" -Message "ESXi host credential"
+PrepareCIHost -CIServer "vcd-dst.corp.local" -Credential $hostCred -HostName "esxi01.corp.local"
 ```
 
 ### `CreateOrgVDC` & `CopyOrgVDC`

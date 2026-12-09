@@ -9,7 +9,8 @@ Param(
 	[Parameter(Mandatory=$true)]
 	[string]$ClusterName,
 	
-	[Parameter(Mandatory=$true)]
+	## Not mandatory: when omitted, the default below prompts for the credential
+	[Parameter(Mandatory=$false)]
 	[PSCredential]$RootCredential = (Get-Credential -Message "Enter credentials for host management"),
 	
 	[Parameter(Mandatory=$true)]
@@ -25,7 +26,15 @@ Param(
 	[boolean]$CreateVDSOnDestination = $true,
 	
 	[Parameter(Mandatory=$false)]
-	[boolean]$KeepVDSIdentifiers = $false
+	[boolean]$KeepVDSIdentifiers = $false,
+
+	[Parameter(Mandatory=$false)]
+	[ValidateRange(1, [int]::MaxValue)]
+	[int]$HostWaitTimeoutSeconds = 1800,
+
+	[Parameter(Mandatory=$false)]
+	[ValidateRange(1, 3600)]
+	[int]$HostWaitPollSeconds = 20
 )
 
 Import-Module (Join-Path -Path $PSScriptRoot -ChildPath "modules\common\commonFunctions.psm1")
@@ -171,9 +180,9 @@ If ($DestinationContainer.gettype().fullname -like "*string*") {
 		Return -6
 	}
 }
-Write-Verbose "[$($DestinationContainer.Name)], on vCenter $($DetinationVC) is of type [$($DestinationContainer.Gettype().Name)]"
+Write-Verbose "[$($DestinationContainer.Name)], on vCenter $($DestinationVC) is of type [$($DestinationContainer.Gettype().Name)]"
 
-Write-Verbose "Creating cluster with name $($sourceCluster.Name) on location $($DestinationContainer.Name), on vCenter $($DetinationVC)"
+Write-Verbose "Creating cluster with name $($sourceCluster.Name) on location $($DestinationContainer.Name), on vCenter $($DestinationVC)"
 
 
 $destinationCluster = New-Cluster -Server $DestinationVC -Name $sourceCluster.Name -Location $DestinationContainer
@@ -203,9 +212,18 @@ If ($promptAnswer.toUpper() -ne 'Y') {
 }
 
 MigrateVMHostToAnotherVCenter -VMHostNames $sourceVMHostCol.Name -DestinationVC $DestinationVC -DestinationClusterName $destinationCluster -RootCredential $RootCredential
-While ($sourceVMHostCol.Count -ne $destinationVMHostCol.Count) { 
-	$destinationVMHostCol = Get-VMHost -Location $destinationCluster | Where {$_.ConnectionState -like "Connected"}
-	Sleep 20
+$hostWaitTimer = [System.Diagnostics.Stopwatch]::StartNew()
+$destinationVMHostCol = @()
+While ($true) {
+	$destinationVMHostCol = @(Get-VMHost -Location $destinationCluster -ErrorAction SilentlyContinue | Where-Object {$_.ConnectionState -like "Connected"})
+	Write-Verbose "$($destinationVMHostCol.Count) of $(@($sourceVMHostCol).Count) host(s) connected to [$($destinationCluster.Name)] after $([int]$hostWaitTimer.Elapsed.TotalSeconds)s"
+	If ($destinationVMHostCol.Count -ge @($sourceVMHostCol).Count) { Break }
+	If ($hostWaitTimer.Elapsed.TotalSeconds -ge $HostWaitTimeoutSeconds) {
+		Write-Host "Timed out after $($HostWaitTimeoutSeconds)s waiting for hosts to connect to [$($destinationCluster.Name)] on vCenter [$($DestinationVC)]"
+		Write-Host "Connected: $($destinationVMHostCol.Count) of $(@($sourceVMHostCol).Count). Missing: $((@($sourceVMHostCol.Name) | Where-Object {@($destinationVMHostCol.Name) -notcontains $_}) -join ', ')"
+		Return -8
+	}
+	Start-Sleep -Seconds $HostWaitPollSeconds
 }
 
 Write-Host "Hosts should have been added to [$($destinationCluster.Name)]. Are you sure you wish to continue?"

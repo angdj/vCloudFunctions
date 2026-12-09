@@ -1,6 +1,23 @@
 Import-Module (Join-Path -Path $PSScriptRoot -ChildPath "..\common\commonFunctions.psm1")
 Import-Module (Join-Path -Path $PSScriptRoot -ChildPath "..\vsphereModules\vsphereFunctions.psm1")
 
+## Some PowerCLI builds declare vCloud object references as VimObjectRef1 instead of VimObjectRef
+## (and ProviderVdcParams.ResourcePoolRefs as VimObjectRef1[] instead of VimObjectRefs).
+## Instead of hardcoding either name, read the type the property actually declares and instantiate that.
+function GetDeclaredPropertyType {
+	Param(
+		[Parameter(Mandatory=$True)]
+		[string]$TypeName,
+
+		[Parameter(Mandatory=$True)]
+		[string]$PropertyName
+	)
+	$property = ($TypeName -as [Type]).GetProperty($PropertyName)
+	If (-not $property) { Throw "Type [$($TypeName)] has no property [$($PropertyName)]. Is the PowerCLI vCloud module loaded?" }
+	Write-Verbose "[$($TypeName)].$($PropertyName) is declared as [$($property.PropertyType.FullName)]"
+	Return $property.PropertyType
+}
+
 function GetCIServerAdminFromServerName {
 	Param (
 		[Parameter(Mandatory=$true)]
@@ -208,8 +225,7 @@ function CreateVCloudExternalNetwork {
 	write-host "vCenter href: "$vCenterCIView.href
 	write-host "dvPG Key: " $dvPG.key
 
-	$NewExternalNetwork.VimPortGroupRef = new-object VMware.VimAutomation.Cloud.Views.VimObjectRef
-	# $NewExternalNetwork.VimPortGroupRef = new-object VMware.VimAutomation.Cloud.Views.VimObjectRef1
+	$NewExternalNetwork.VimPortGroupRef = New-Object -TypeName (GetDeclaredPropertyType -TypeName 'VMware.VimAutomation.Cloud.Views.VMWExternalNetwork' -PropertyName 'VimPortGroupRef').FullName
 
 	$NewExternalNetwork.VimPortGroupRef.MoRef = $dvPG.key
 	#$mynetwork.VimPortGroupRef.VimObjectType = "NETWORK"
@@ -344,8 +360,7 @@ function CopyVCloudExternalNetwork {
 	write-verbose "vCenter href: $($vCenterCIView.href)"
 	write-verbose "dvPG Key: $($dvPG.key)"
 
-	$NewExternalNetwork.VimPortGroupRef = new-object VMware.VimAutomation.Cloud.Views.VimObjectRef
-	# $NewExternalNetwork.VimPortGroupRef = new-object VMware.VimAutomation.Cloud.Views.VimObjectRef1
+	$NewExternalNetwork.VimPortGroupRef = New-Object -TypeName (GetDeclaredPropertyType -TypeName 'VMware.VimAutomation.Cloud.Views.VMWExternalNetwork' -PropertyName 'VimPortGroupRef').FullName
 
 	$NewExternalNetwork.VimPortGroupRef.MoRef = $dvPG.MoRef.Value
 	#$mynetwork.VimPortGroupRef.VimObjectType = "NETWORK"
@@ -488,11 +503,8 @@ function CreateProviderVDC {
 	   [string]$ProviderVDCName,
 	   
 	   [Parameter(Mandatory=$False)]
-	   [string]$DefaultUser,
-	   
-	   [Parameter(Mandatory=$False)]
-	   [string]$DefaultPassword,
-	   
+	   [PSCredential]$DefaultCredential,
+
 	   [Parameter(Mandatory=$False)]
 	   [string]$HighestSupportedHardwareVersion	= "vmx-11",
 	   
@@ -518,30 +530,40 @@ function CreateProviderVDC {
 		Return -1
 	}
 	
-	### It seems the expected type for the Providervdcsparam property, ResourcePoolRefs, has become VMware.VimAutomation.Cloud.Views.VimObjectRef1[]
-	### This has to be investigated further as this behavior seems to have changed only recently
-	$ResPoolRefs = New-Object VMware.VimAutomation.Cloud.Views.VimObjectRefs
-	# $ResPoolRefs = New-Object VMware.VimAutomation.Cloud.Views.VimObjectRefs1
-	$ResPoolRef = New-Object VMware.VimAutomation.Cloud.Views.VimObjectRef
-	# $ResPoolRef = New-Object VMware.VimAutomation.Cloud.Views.VimObjectRef1
+	### Depending on the PowerCLI build, ProviderVdcParams.ResourcePoolRefs is declared either as a
+	### VimObjectRefs container (holding VimObjectRef[]) or directly as VimObjectRef1[]. Handle both.
+	$ResPoolRefsType = GetDeclaredPropertyType -TypeName 'VMware.VimAutomation.Cloud.Views.VMWProviderVdcParams' -PropertyName 'ResourcePoolRefs'
+	If ($ResPoolRefsType.IsArray) {
+		$ResPoolRefType = $ResPoolRefsType.GetElementType()
+	} Else {
+		$ResPoolRefType = (GetDeclaredPropertyType -TypeName $ResPoolRefsType.FullName -PropertyName 'VimObjectRef').GetElementType()
+	}
+	$ResPoolRef = New-Object -TypeName $ResPoolRefType.FullName
 	$ResPoolRef.VimServerRef = $VimServerReference[0]
 	$ResPoolRef.MoRef = $ReferenceResPool.MoRef
 	$ResPoolRef.VimObjectType = $ReferenceResPool.VimObjectType
-	$ResPoolRefs.VimObjectRef += $ResPoolRef
-	
+	If ($ResPoolRefsType.IsArray) {
+		$ResPoolRefs = [Array]::CreateInstance($ResPoolRefType, 1)
+		$ResPoolRefs[0] = $ResPoolRef
+	} Else {
+		$ResPoolRefs = New-Object -TypeName $ResPoolRefsType.FullName
+		$ResPoolRefs.VimObjectRef += $ResPoolRef
+	}
+
 	$PvDCParams = New-Object VMware.VimAutomation.Cloud.Views.VMWProviderVdcParams
 	$PvDCParams.Description = $ResourcePoolName
 	$PvDCParams.IsEnabled = $true
 	$PvDCParams.VimServer = $VimServerReference[0]
 	$PvDCParams.Name = $ProviderVDCName
-	If ($DefaultUser) { $PvDCParams.DefaultUsername = $DefaultUser }
-	If ($DefaultPassword) { $PvDCParams.Defaultpassword = $DefaultPassword }
+	If ($DefaultCredential) {
+		## The vCloud API expects plain text here; unwrap only at the point of use
+		$PvDCParams.DefaultUsername = $DefaultCredential.UserName
+		$PvDCParams.Defaultpassword = $DefaultCredential.GetNetworkCredential().Password
+	}
 	If ($HighestSupportedHardwareVersion) { $PvDCParams.HighestSupportedHardwareVersion = $HighestSupportedHardwareVersion }
 	ForEach ($StoragePolicyName in $StoragePolicyNames) {
 		$PvDCParams.StorageProfile += $StoragePolicyName
 	}
-	# $PvDCParams.ResourcePoolRefs = @()
-	# $PvDCParams.ResourcePoolRefs = $ResPoolRef
 	$PvDCParams.ResourcePoolRefs = $ResPoolRefs
 	
 	$CIServerAdminExtension.CreateProvidervdcsparam($PvDCParams)
@@ -569,11 +591,8 @@ function CreateProviderVDC {
 	.PARAMETER ProviderVDCName
 	The name of the Provider vDC to be created.
 	
-	.PARAMETER DefaultUser
-	Default user account to be used when preparing or performing other operations on the hosts of this Provider vDC.
-	
-	.PARAMETER DefaultPassword
-	Default password associated withe the -DefaultUser, to be used when preparing or performing other operations on the hosts of this Provider vDC.
+	.PARAMETER DefaultCredential
+	Default host credential (user name and password) to be used when preparing or performing other operations on the hosts of this Provider vDC.
 	
 	.PARAMETER HighestSupportedHardwareVersion
 	The maximum supported virtual hardware version to be used on this Provider vDC. 
@@ -588,7 +607,7 @@ function CreateProviderVDC {
 	
 	.EXAMPLE
 
-	CreateProviderVDC -DestinationCI "vcd-server02" -ResourcePoolName "Cluster_CL01" -ProviderVDCName "PvDC01" -DefaultUser "root" -DefaultPassword "passw0rd" -HighestSupportedHardwareVersion "vmx-10" -StoragePolicyNames ("StoragePolicy-SAS","StoragePolicy-SSD-")
+	CreateProviderVDC -DestinationCI "vcd-server02" -ResourcePoolName "Cluster_CL01" -ProviderVDCName "PvDC01" -DefaultCredential (Get-Credential root) -HighestSupportedHardwareVersion "vmx-10" -StoragePolicyNames ("StoragePolicy-SAS","StoragePolicy-SSD-")
 	Creates a Provider vDC, backed by vSphere cluster: Cluster_CL01, located in a vCenter connected to vCloud Director "vcd-server02"
 	
 #>
@@ -602,18 +621,16 @@ function PrepareCIHost {
 		$CIServer,
         
 		[Parameter(Mandatory=$True)]
-		[String]$Username, 
-        
+		[PSCredential]$Credential,
+
 		[Parameter(Mandatory=$True)]
-		[String]$Password, 
-        
-		[Parameter(Mandatory=$True)]
-		[String]$HostName 
-    ) 
-	
+		[String]$HostName
+    )
+
     $Search = Search-cloud -QueryType Host -Name $HostName -Server $CIServer
     $HostView = Get-CIView -SearchResult $Search -Server $CIServer
-    $HostView.Prepare($password, $username) 
+    ## The vCloud API expects plain text here; unwrap only at the point of use
+    $HostView.Prepare($Credential.GetNetworkCredential().Password, $Credential.UserName)
 
 }
 
@@ -1075,6 +1092,11 @@ function CopyOrgVDCNetworkFromReferenceOrgVdc {
 	$refAvailableNetworks = GetOrgVDCAvailableNetworksFromOrgVDC -Object $ReferenceOvDC
 	ForEach ($refAvailableNetwork in $refAvailableNetworks) {
 		$refOrgVDCNet = Get-CIView -Id $refAvailableNetwork.Href -Server $refCIServer
+
+		If (Get-OrgVdcNetwork -Name $refOrgVDCNet.Name -OrgVdc $OrgVDC -Server $destinationCIServer -ErrorAction SilentlyContinue) {
+			Write-Host "Org vDC Network [$($refOrgVDCNet.Name)] already exists on Org vDC [$($OrgVDC.Name)]. Skipping."
+			Continue
+		}
 
 		$parentNetName = $refOrgVDCNet.Configuration.ParentNetwork.Name
 		$ExternalNetwork = Get-ExternalNetwork -Name $parentNetName -Server $destinationCIServer
